@@ -51,6 +51,8 @@ The last successful local release lives at `STATE/releases/<release_id>/`. Reade
 
 Use an authorized, bounded Redshift deployment, an S3 read role restricted to its curated prefix and the same-region Parquet objects. Set `P7_RS_HOST`, `P7_RS_DB`, `P7_RS_USER`, `P7_RS_PASSWORD`, `P7_RS_COPY_ROLE`, and optionally `P7_RS_PORT`. Use a dedicated writer and database. Grant reporting identities access only to the approved tables in `p7_reporting`; financial tables and lineage require financial privileges. Keep `p7_landing` and `p7_work` private.
 
+The managed publisher checks the catalog before creating its reporting tables with CTAS. A separate connection holds the writer lock through dbt validation and the final reporting transaction. Historical cutoffs older than the currently published Redshift day require a separate reporting database, which preserves the live readers' current data. [Redshift CREATE TABLE AS](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_TABLE_AS.html) · [Redshift LOCK](https://docs.aws.amazon.com/redshift/latest/dg/r_LOCK.html)
+
 ```sh
 python -m warehouse.redshift.load --manifest s3://bucket/warehouse_exports/release/manifest.json --batch-id source-release-17 --as-of 2025-03-31 --oracle controls/oracle.json
 python -m warehouse.redshift.benchmark --repeats 3

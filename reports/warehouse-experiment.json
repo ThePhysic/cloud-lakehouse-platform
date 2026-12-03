@@ -1,5 +1,7 @@
 {
   "cache": "OS cache uncontrolled; fresh experiment state",
+  "dbt_core": "1.12.8",
+  "dbt_duckdb": "1.11.1",
   "duckdb": "1.4.2",
   "example_lineage": {
     "entity_id": "A0",
@@ -43,23 +45,23 @@
   "trials": {
     "clean_full": {
       "as_of": "2025-03-31",
-      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
-      "seconds": 24.475
+      "release_id": "bee1076a62dcc7c5bfdb585a527aa714aaeca84464a8c401624e29eafb70359a",
+      "seconds": 28.604
     },
     "incremental_correction": {
       "as_of": "2025-03-31",
-      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
-      "seconds": 21.908
+      "release_id": "bee1076a62dcc7c5bfdb585a527aa714aaeca84464a8c401624e29eafb70359a",
+      "seconds": 35.077
     },
     "january_snapshot": {
       "as_of": "2025-01-31",
-      "release_id": "1825898fa0217954d67504cc923f94f4a4f7659429ac6d15428b338311fb0e1f",
-      "seconds": 15.539
+      "release_id": "cb0d17fc4d02d19c98b581a8ec4aa58376c43d56e4944932f33c83da394002cf",
+      "seconds": 32.148
     },
     "replay": {
       "as_of": "2025-03-31",
-      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
-      "seconds": 29.492
+      "release_id": "bee1076a62dcc7c5bfdb585a527aa714aaeca84464a8c401624e29eafb70359a",
+      "seconds": 37.786
     }
   },
   "verified_products": {
