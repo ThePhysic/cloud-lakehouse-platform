@@ -162,7 +162,8 @@ def create_app(state: Path, credentials: dict[str, str], freshness_hours: int = 
     ):
         return read("receivables", grant, limit, offset, release_id, customer_id=customer_id)
 
-    @app.get("/v1/finance/receivables/{invoice_id}/lineage", response_model=Page[Contribution])
+    @app.get("/v1/finance/receivable-lineage", response_model=Page[Contribution])
+    @app.get("/v1/finance/receivables/{invoice_id:path}/lineage", response_model=Page[Contribution])
     def lineage(
         invoice_id: str,
         limit: Limit = 100,

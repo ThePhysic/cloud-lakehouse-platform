@@ -20,15 +20,14 @@ def test_analyst_cannot_read_finance_or_operational_diagnostics(tmp_path):
     assert client.get("/v1/data-products", headers=headers).status_code == 503
 
 
-def test_pin_checksum_and_pagination(tmp_path):
-    raw = b"invoice_id,currency\nI1,USD\nI2,USD\nI3,USD\n"
+def publish_product(tmp_path, name, raw, rows):
     manifest = {
         "as_of": "2025-03-31",
         "quality_status": "passed",
         "products": {
-            "receivables": {
-                "file": "receivables.csv",
-                "rows": 3,
+            name: {
+                "file": name + ".csv",
+                "rows": rows,
                 "sha256": hashlib.sha256(raw).hexdigest(),
             }
         },
@@ -37,10 +36,16 @@ def test_pin_checksum_and_pagination(tmp_path):
     manifest.update(release_id=release_id, published_at="2025-04-01T00:00:00Z")
     path = tmp_path / "releases" / release_id
     path.mkdir(parents=True)
-    file = path / "receivables.csv"
+    file = path / (name + ".csv")
     file.write_bytes(raw)
     (path / "manifest.json").write_text(json.dumps(manifest))
     (tmp_path / "current.json").write_text(json.dumps({"release_id": release_id}))
+    return file, manifest
+
+
+def test_pin_checksum_and_pagination(tmp_path):
+    raw = b"invoice_id,currency\nI1,USD\nI2,USD\nI3,USD\n"
+    file, manifest = publish_product(tmp_path, "receivables", raw, 3)
     pinned = Release.current(tmp_path)
     token = "f" * 32
     client = TestClient(create_app(tmp_path, {token: "finance"}))
@@ -62,7 +67,7 @@ def test_pin_checksum_and_pagination(tmp_path):
     )
     assert response.status_code == 503 and "checksum" in response.json()["detail"]
     manifest["products"]["receivables"]["rows"] += 1
-    (path / "manifest.json").write_text(json.dumps(manifest))
+    (file.parent / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(Unavailable, match="readable publication"):
         Release.current(tmp_path)
 
@@ -95,3 +100,29 @@ def test_warehouse_invoice_times_are_explicit_utc():
     )
     assert row.model_dump(mode="json")["issued_at"] == "2025-01-02T23:59:59.500000Z"
     assert row.model_dump(mode="json")["due_at"] == "2025-01-09T13:00:00Z"
+
+
+def test_lineage_preserves_invoice_identifiers_across_http_routes(tmp_path):
+    raw = (
+        b"invoice_id,event_id,entity_type,entity_id,entity_version\n"
+        b"invoice/2025/1,e1,invoice,invoice/2025/1,1\n"
+        b"../A?B#C%,e2,invoice,../A?B#C%,2\n"
+    )
+    _, manifest = publish_product(tmp_path, "receivable_lineage", raw, 2)
+    finance, analyst = "f" * 32, "a" * 32
+    client = TestClient(create_app(tmp_path, {finance: "finance", analyst: "analyst"}))
+    headers = {"Authorization": "Bearer " + finance}
+    path = client.get("/v1/finance/receivables/invoice%2F2025%2F1/lineage", headers=headers)
+    assert path.status_code == 200
+    assert [r["event_id"] for r in path.json()["rows"]] == ["e1"]
+    endpoint = "/v1/finance/receivable-lineage"
+    params = {"invoice_id": "../A?B#C%", "release_id": manifest["release_id"]}
+    query = client.get(endpoint, params=params, headers=headers)
+    assert query.status_code == 200
+    assert [r["event_id"] for r in query.json()["rows"]] == ["e2"]
+    assert (
+        client.get(
+            endpoint, params=params, headers={"Authorization": "Bearer " + analyst}
+        ).status_code
+        == 403
+    )
