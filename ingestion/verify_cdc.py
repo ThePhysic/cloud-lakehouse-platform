@@ -29,26 +29,38 @@ def topic_snapshot(broker, topic):
             "bootstrap.servers": broker,
             "group.id": f"p7-audit-{uuid4()}",
             "enable.auto.commit": False,
+            "enable.partition.eof": True,
+            "allow.auto.create.topics": False,
         }
     )
     try:
-        partitions = list(client.list_topics(topic, timeout=15).topics[topic].partitions)
+        metadata = client.list_topics(topic, timeout=15).topics[topic]
+        if metadata.error:
+            raise KafkaException(metadata.error)
+        partitions = list(metadata.partitions)
         offsets = {
             i: client.get_watermark_offsets(TopicPartition(topic, i), timeout=10)
             for i in partitions
         }
         client.assign([TopicPartition(topic, i, bounds[0]) for i, bounds in offsets.items()])
-        target = sum(high - low for low, high in offsets.values())
+        pending = {i for i, (low, high) in offsets.items() if low < high}
         result = []
         deadline = time.monotonic() + 90
-        while len(result) < target:
+        while pending:
             if time.monotonic() > deadline:
                 raise TimeoutError("audit consumer failed to reach captured end offsets")
             for record in client.consume(256, timeout=1):
+                partition = record.partition()
+                if record.error() and record.error().code() == KafkaError._PARTITION_EOF:
+                    if record.offset() >= offsets[partition][1]:
+                        pending.discard(partition)
+                    continue
                 if record.error():
                     raise KafkaException(record.error())
-                if record.offset() < offsets[record.partition()][1]:
+                if record.offset() < offsets[partition][1]:
                     result.append(json.loads(record.value()))
+                if record.offset() + 1 >= offsets[partition][1]:
+                    pending.discard(partition)
         return result
     finally:
         client.close()

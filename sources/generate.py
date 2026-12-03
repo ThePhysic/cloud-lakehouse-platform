@@ -10,11 +10,12 @@ import random
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from contracts.events import domain, event_id_for, validate
+from contracts.events import domain, event_id_for, instant, validate
 
 START = datetime(2025, 1, 1, tzinfo=UTC)
-SNAPSHOT_AT = "2025-01-31T23:59:59Z"
-AS_OF = "2025-03-31T23:59:59Z"
+SNAPSHOT_AT = "2025-01-31T23:59:59.999999Z"
+AS_OF = "2025-03-31T23:59:59.999999Z"
+SNAPSHOT_INSTANT = instant(SNAPSHOT_AT)
 REFERENCE_PATH = Path(__file__).parent / "reference" / "states.csv"
 
 
@@ -113,8 +114,8 @@ def generate(output: Path, seed=42, scale=100):
         promised_at = ts(depart_day + 2, 12)
         arrival = ts(depart_day + 2, 12 + rng.choice([-4, -2, 1, 6, carrier]))
         completed = i % 11 != 3
-        jan_shipments += int(ts(depart_day, 8) <= SNAPSHOT_AT)
-        if completed and arrival <= SNAPSHOT_AT:
+        jan_shipments += int(instant(ts(depart_day, 8)) <= SNAPSHOT_INSTANT)
+        if completed and instant(arrival) <= SNAPSHOT_INSTANT:
             jan_delivered += 1
             jan_on_time += int(arrival <= promised_at)
         order = {
@@ -163,14 +164,16 @@ def generate(output: Path, seed=42, scale=100):
                 {"invoice_id": invoice_id, "amount_cents": credit, "effective_at": ts(issue + 1)},
             )
         net = charge + credit
-        if ts(issue) <= SNAPSHOT_AT:
-            jan_balances[invoice_id] = charge + (credit if ts(issue + 1) <= SNAPSHOT_AT else 0)
+        if instant(ts(issue)) <= SNAPSHOT_INSTANT:
+            jan_balances[invoice_id] = charge + (
+                credit if instant(ts(issue + 1)) <= SNAPSHOT_INSTANT else 0
+            )
         installments = (
             [net // 3, net - net // 3] if i % 3 == 0 else ([net // 2] if i % 3 == 1 else [])
         )
         for j, amount in enumerate(installments):
             received = ts(issue + 5 + j * 4)
-            if received <= SNAPSHOT_AT:
+            if instant(received) <= SNAPSHOT_INSTANT:
                 jan_balances[invoice_id] -= amount
                 jan_paid += amount
             payment = f"T{i}-{j}"
@@ -199,7 +202,7 @@ def generate(output: Path, seed=42, scale=100):
         start_day = i % 45
         club = f"L{i % len(states)}"
         plan = i % len(prices)
-        if ts(start_day) <= SNAPSHOT_AT:
+        if instant(ts(start_day)) <= SNAPSHOT_INSTANT:
             jan_active += 1
             jan_mrr += prices[plan]
         key = f"M{i}"
@@ -281,11 +284,11 @@ def generate(output: Path, seed=42, scale=100):
     emit("visit", "V-void", 2, ts(53), None)
 
     # Python's stable sort retains parent-before-child order for tied source times.
-    history.sort(key=lambda row: row["ingested_at"])
+    history.sort(key=lambda row: instant(row["ingested_at"]))
     snapshot_state, authoritative, changes = {}, {}, []
     for row in history:
         key = (row["entity_type"], row["entity_id"])
-        if row["ingested_at"] <= SNAPSHOT_AT:
+        if instant(row["ingested_at"]) <= SNAPSHOT_INSTANT:
             snapshot_state[key] = row
         else:
             changes.append(row)

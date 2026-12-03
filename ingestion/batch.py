@@ -10,6 +10,7 @@ import json
 import sqlite3
 import time
 from contextlib import closing
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -19,6 +20,10 @@ from contracts.events import ContractError, validate
 from sources.generate import write_lines
 
 MAX_BYTES = 64 * 1024 * 1024
+
+
+class DocumentError(ValueError):
+    """The file cannot be decoded into a complete sequence of records."""
 
 
 def open_landing(path):
@@ -41,22 +46,33 @@ def open_landing(path):
 
 
 def rows(data, fmt):
+    try:
+        yield from _rows(data, fmt)
+    except (ValueError, csv.Error, RecursionError) as exc:
+        raise DocumentError("malformed_document") from exc
+
+
+def _rows(data, fmt):
     if fmt == "jsonl":
         for i, line in enumerate(data.splitlines(), 1):
             try:
                 yield i, json.loads(line)
-            except (UnicodeError, json.JSONDecodeError):
+            except (ValueError, RecursionError):
                 yield i, None
     elif fmt == "json":
         value = json.loads(data)
-        records = value if isinstance(value, list) else value["items"]
+        records = value.get("items") if isinstance(value, dict) else value
         if not isinstance(records, list):
             raise ValueError("expected_record_array")
         yield from enumerate(records, 1)
     elif fmt == "csv":
         reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
+        if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError("missing_or_duplicate_header")
         for i, row in enumerate(reader, 1):
             try:
+                if None in row or None in row.values():
+                    raise ValueError("field_count")
                 for field in ("schema_version", "entity_version"):
                     row[field] = int(row[field])
                 row["payload"] = json.loads(row["payload"])
@@ -87,9 +103,21 @@ def persist(db, source, data, fmt, expected_digest):
     counts = {"accepted": 0, "duplicate": 0, "quarantined": 0, "duplicate_document": 1 - inserted}
     if not inserted:
         return counts
+    db.execute("SAVEPOINT decode_document")
+    try:
+        persist_records(db, source, digest, data, fmt, counts)
+    except DocumentError:
+        db.execute("ROLLBACK TO decode_document")
+        db.execute("INSERT INTO quarantine VALUES (?,?,0,'malformed_document')", (source, digest))
+        counts.update(accepted=0, duplicate=0, quarantined=1)
+    db.execute("RELEASE decode_document")
+    return counts
+
+
+def persist_records(db, source, digest, data, fmt, counts):
     for line, event in rows(data, fmt):
         try:
-            validate(event)
+            event = validate(event)
             # Transport provenance is attached by each route and excluded from revision equality.
             business = {key: val for key, val in event.items() if key != "provenance"}
             business_doc = json.dumps(
@@ -107,7 +135,10 @@ def persist(db, source, data, fmt, expected_digest):
                 (*identity, event["event_id"]),
             ).fetchall()
             if saved:
-                if any(row[0] != business_doc for row in saved):
+                if any(
+                    row[0] != business_doc and validate(json.loads(row[0])) != business
+                    for row in saved
+                ):
                     raise ContractError("identity_or_revision_conflict")
                 counts["duplicate"] += 1
                 continue
@@ -119,7 +150,6 @@ def persist(db, source, data, fmt, expected_digest):
         except ContractError as exc:
             db.execute("INSERT INTO quarantine VALUES (?,?,?,?)", (source, digest, line, str(exc)))
             counts["quarantined"] += 1
-    return counts
 
 
 def ingest_file(db, source, path, digest):
@@ -135,20 +165,25 @@ def ingest_file(db, source, path, digest):
 
 
 def fetch_page(url, token, retries=3):
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    request = Request(url)
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     for attempt in range(retries + 1):
         try:
-            with urlopen(Request(url, headers=headers), timeout=15) as response:
+            with urlopen(request, timeout=15) as response:
                 data = response.read(MAX_BYTES + 1)
                 if len(data) > MAX_BYTES:
                     raise ValueError("page_too_large")
+                length = response.headers.get("Content-Length")
+                if length is not None and int(length) > len(data):
+                    raise IncompleteRead(data, int(length) - len(data))
                 return data
         except HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == retries:
                 raise
             delay = exc.headers.get("Retry-After", "")
             time.sleep(min(30, int(delay)) if delay.isdigit() else 0.25 * 2**attempt)
-        except (TimeoutError, URLError):
+        except (TimeoutError, URLError, ConnectionError, IncompleteRead):
             if attempt == retries:
                 raise
             time.sleep(0.25 * 2**attempt)

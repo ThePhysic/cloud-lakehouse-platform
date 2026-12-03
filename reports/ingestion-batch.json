@@ -9,21 +9,21 @@
     "rows": 5225,
     "bytes": 2243681,
     "seconds": [
-      1.0341904000379145,
-      1.151395599823445,
-      0.9424966999795288
+      1.2193364000413567,
+      1.1542827000375837,
+      1.2796120999846607
     ],
-    "median_rows_per_second": 5052.3
+    "median_rows_per_second": 4285.1
   },
   "incremental": {
     "rows": 523,
     "bytes": 221994,
     "seconds": [
-      0.13332130014896393,
-      0.1040546998847276,
-      0.1415072998497635
+      0.253292600158602,
+      0.16662149992771447,
+      0.17469780007377267
     ],
-    "median_rows_per_second": 3922.9
+    "median_rows_per_second": 2993.7
   },
   "equal_revision_digest": "7b8b96820dc222f036b8c4ee011c53040946e8b22ad808a1ce64a928cd7366a6",
   "cache": "new databases per trial; OS file cache retained",

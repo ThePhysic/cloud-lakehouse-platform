@@ -81,7 +81,8 @@ def initialize(db):
 
 
 def apply_event(db, event):
-    validate(event)
+    original = event
+    event = {key: value for key, value in validate(event).items() if key != "provenance"}
     kind, key, version = event["entity_type"], event["entity_id"], event["entity_version"]
     if event["source_system"] != f"pg.{domain(kind)}":
         raise ValueError("foreign_source_system")
@@ -89,19 +90,50 @@ def apply_event(db, event):
         json.dumps(event, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     # The upsert also locks this identity against concurrent writers until transaction commit.
+    values = (kind, key, version, digest)
+    eligible = sql.SQL("")
+    if event["op"] == "delete":
+        # A rejected delete must not reserve a revision if the caller catches its error.
+        eligible = sql.SQL("WHERE EXISTS (SELECT 1 FROM {} WHERE id=%s)").format(table(kind))
+        values += (key,)
     wrote = db.execute(
-        """INSERT INTO p7_control.revisions VALUES (%s,%s,%s,%s)
+        sql.SQL("""INSERT INTO p7_control.revisions SELECT %s,%s,%s,%s {}
         ON CONFLICT (kind,entity_id) DO UPDATE SET version=excluded.version,digest=excluded.digest
-        WHERE p7_control.revisions.version<excluded.version RETURNING version""",
-        (kind, key, version, digest),
+        WHERE p7_control.revisions.version<excluded.version RETURNING version""").format(eligible),
+        values,
     ).fetchone()
     if not wrote:
         current = db.execute(
             "SELECT version,digest FROM p7_control.revisions WHERE kind=%s AND entity_id=%s",
             (kind, key),
         ).fetchone()
+        if not current or current[0] < version:
+            raise ValueError("delete_requires_existing_record")
         if current[0] == version and current[1] != digest:
-            raise ValueError("conflicting_revision")
+            # Old stores hashed the original timestamp spelling and route metadata.
+            old_digest = hashlib.sha256(
+                json.dumps(original, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            if current[1] != old_digest:
+                from psycopg.rows import dict_row
+
+                from ingestion.cdc import canonical
+
+                with db.cursor(row_factory=dict_row) as cursor:
+                    cursor.execute(
+                        sql.SQL("SELECT * FROM {} WHERE id=%s").format(table(kind)), (key,)
+                    )
+                    image = cursor.fetchone()
+                if (
+                    not image
+                    or canonical({"op": "r", "source": {"table": kind}, "after": image}) != event
+                ):
+                    raise ValueError("conflicting_revision")
+            db.execute(
+                """UPDATE p7_control.revisions SET digest=%s
+                WHERE kind=%s AND entity_id=%s AND version=%s AND digest=%s""",
+                (digest, kind, key, version, current[1]),
+            )
         return False
     if event["op"] == "delete":
         # Preserve the business deletion timestamp in the before-image of the physical DELETE.

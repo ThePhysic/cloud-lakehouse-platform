@@ -10,6 +10,7 @@ import struct
 import time
 from datetime import UTC, datetime
 from functools import lru_cache
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from contracts.events import FIELDS, ContractError, domain, event_id_for, instant, validate
@@ -131,8 +132,21 @@ def canonical(change):
 def writer_schema(registry, schema_id):
     from fastavro import parse_schema
 
-    value = request(f"{registry}/schemas/ids/{schema_id}")
-    return parse_schema(json.loads(value["schema"]))
+    try:
+        value = request(f"{registry}/schemas/ids/{schema_id}")
+        return parse_schema(json.loads(value["schema"]))
+    except HTTPError as exc:
+        if exc.code == 404:
+            try:
+                error = json.loads(exc.read())
+            except ValueError:
+                error = None
+            if isinstance(error, dict) and error.get("error_code") == 40403:
+                raise ContractError("unknown_avro_schema") from exc
+        raise
+    except (ValueError, TypeError, KeyError) as exc:
+        # Registry/configuration failures are retryable at the source offset.
+        raise RuntimeError("invalid_registry_response") from exc
 
 
 def decode(wire, registry):
@@ -141,10 +155,14 @@ def decode(wire, registry):
     if len(wire) < 5 or wire[0] != 0:
         raise ContractError("unknown_avro_wire_format")
     schema = writer_schema(registry, struct.unpack(">I", wire[1:5])[0])
+    data = io.BytesIO(wire[5:])
     try:
-        return schemaless_reader(io.BytesIO(wire[5:]), schema)
-    except (EOFError, ValueError, IndexError) as exc:
+        result = schemaless_reader(data, schema)
+    except (EOFError, ValueError, IndexError, OverflowError) as exc:
         raise ContractError("malformed_avro") from exc
+    if data.read(1):
+        raise ContractError("trailing_avro_data")
+    return result
 
 
 def bridge(broker, registry, group="p7-canonical-v1", idle_seconds=None):

@@ -2,8 +2,42 @@
 
 from __future__ import annotations
 
+import json
+import re
 from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, uuid5
+
+MIN_BIGINT = -(1 << 63)
+MAX_BIGINT = (1 << 63) - 1
+MAX_PAYLOAD_BYTES = 65535
+IDENTIFIER_BYTES = {
+    "event_id": 256,
+    "event_type": 128,
+    "source_system": 128,
+    "entity_type": 64,
+    "entity_id": 256,
+    "correlation_id": 256,
+}
+UTC_TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|\+00:00)"
+)
+ENVELOPE_FIELDS = frozenset(
+    (
+        "event_id",
+        "event_type",
+        "source_system",
+        "entity_type",
+        "entity_id",
+        "correlation_id",
+        "schema_version",
+        "entity_version",
+        "event_time",
+        "ingested_at",
+        "op",
+        "payload",
+        "provenance",
+    )
+)
 
 # kind -> required payload fields and portable scalar types; '?' means nullable.
 FIELDS = {
@@ -84,6 +118,8 @@ def instant(value):
         raise ContractError("timestamp_format") from exc
     if parsed.utcoffset() != UTC.utcoffset(parsed):
         raise ContractError("timestamp_requires_utc")
+    if not UTC_TIMESTAMP.fullmatch(value):
+        raise ContractError("timestamp_format")
     return parsed
 
 
@@ -91,30 +127,45 @@ def event_id_for(kind, key, version):
     return str(uuid5(NAMESPACE_URL, f"urn:p7:source:{kind}:{key}:{version}"))
 
 
+def utc_text(value):
+    return instant(value).isoformat().replace("+00:00", "Z")
+
+
 def domain(kind):
     return "logistics" if kind in LOGISTICS else "memberships"
+
+
+def valid_text(value, max_bytes=None):
+    if not isinstance(value, str) or not value.strip() or "\0" in value:
+        return False
+    try:
+        data = value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return max_bytes is None or len(data) <= max_bytes
 
 
 def validate(event):
     if not isinstance(event, dict):
         raise ContractError("invalid_envelope")
-    for key in (
-        "event_id",
-        "event_type",
-        "source_system",
-        "entity_type",
-        "entity_id",
-        "correlation_id",
-    ):
-        if not isinstance(event.get(key), str) or not event[key].strip():
+    if event.keys() - ENVELOPE_FIELDS:
+        raise ContractError("unknown_envelope_field")
+    for key, limit in IDENTIFIER_BYTES.items():
+        if not valid_text(event.get(key), limit) or event[key].endswith(" "):
             raise ContractError(f"invalid_{key}")
     version = event.get("schema_version")
     if type(version) is not int or version not in (1, 2):
         raise ContractError("unsupported_schema_version")
-    if type(event.get("entity_version")) is not int or event["entity_version"] < 1:
+    if (
+        type(event.get("entity_version")) is not int
+        or not 1 <= event["entity_version"] <= MAX_BIGINT
+    ):
         raise ContractError("invalid_entity_version")
-    instant(event.get("event_time"))
-    instant(event.get("ingested_at"))
+    event = dict(
+        event,
+        event_time=utc_text(event.get("event_time")),
+        ingested_at=utc_text(event.get("ingested_at")),
+    )
     kind, op, data = event["entity_type"], event.get("op"), event.get("payload")
     if kind not in FIELDS or op not in ("upsert", "delete") or not isinstance(data, dict):
         raise ContractError("invalid_kind_operation_or_payload")
@@ -124,6 +175,7 @@ def validate(event):
         if data:
             raise ContractError("delete_payload_nonempty")
         return event
+    event["payload"] = data = data.copy()
     allowed = FIELDS[kind]
     optional = {"service_level"} if kind == "shipment" and version == 2 else set()
     if set(data) - allowed.keys() - optional:
@@ -135,13 +187,14 @@ def validate(event):
         if value is None and dtype.endswith("?"):
             continue
         if dtype.startswith("time"):
-            instant(value)
-        elif (
-            dtype == "str"
-            and (not isinstance(value, str) or not value.strip())
-            or dtype == "int"
-            and type(value) is not int
-        ):
+            data[key] = utc_text(value)
+        elif dtype == "str":
+            is_reference = key in REFERENCES.get(kind, {})
+            if not valid_text(value, IDENTIFIER_BYTES["entity_id"] if is_reference else None):
+                raise ContractError(f"invalid_{key}")
+            if is_reference and value.endswith(" "):
+                raise ContractError(f"invalid_{key}")
+        elif dtype == "int" and (type(value) is not int or not MIN_BIGINT <= value <= MAX_BIGINT):
             raise ContractError(f"invalid_{key}")
     if "service_level" in data and data["service_level"] not in ("standard", "priority"):
         raise ContractError("invalid_service_level")
@@ -159,8 +212,15 @@ def validate(event):
             raise ContractError("shipment_time_order")
     if kind == "membership" and data["status"] not in ("active", "canceled"):
         raise ContractError("membership_state")
+    if kind == "location" and data["daily_capacity"] < 0:
+        raise ContractError("negative_daily_capacity")
     if kind == "billing" and data["kind"] not in ("recurring", "one_time"):
         raise ContractError("billing_kind")
     if kind == "invoice" and instant(data["due_at"]) < instant(data["issued_at"]):
         raise ContractError("invoice_date_order")
+    if (
+        len(json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        > MAX_PAYLOAD_BYTES
+    ):
+        raise ContractError("payload_too_large")
     return event

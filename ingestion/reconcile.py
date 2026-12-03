@@ -17,14 +17,20 @@ def identity(row):
 
 def reconstruct(rows):
     state = {}
+    revisions = {}
+    event_keys = {}
     for row in rows:
-        row = validate({k: v for k, v in row.items() if k != "provenance"})
+        row = validate(row)
+        row = {k: v for k, v in row.items() if k != "provenance"}
         key = identity(row)
+        revision = (*key, row["entity_version"])
+        if revisions.setdefault(revision, row) != row:
+            raise ValueError("conflicting_entity_version")
+        if event_keys.setdefault(row["event_id"], revision) != revision:
+            raise ValueError("conflicting_event_id")
         previous = state.get(key)
         if previous is None or previous["entity_version"] < row["entity_version"]:
             state[key] = row
-        elif previous["entity_version"] == row["entity_version"] and previous != row:
-            raise ValueError("conflicting_entity_version")
     return {k: v for k, v in state.items() if v["op"] != "delete"}
 
 
@@ -66,29 +72,36 @@ def experiment(broker):
         reference = read(path)
     if reconstruct(retained) != reconstruct(reference):
         raise AssertionError("CDC archive differs from authoritative current state")
+    current_ids = {r["event_id"] for r in reference}
+
+    def current_event(kind, preferred_operation):
+        candidates = [
+            r for r in retained if r["entity_type"] == kind and r["event_id"] in current_ids
+        ]
+        return next(
+            (r for r in candidates if r["provenance"]["operation"] == preferred_operation),
+            candidates[0],
+        )
+
     missing = [
-        next(
-            r
-            for r in retained
-            if r["entity_type"] == "payment" and r["provenance"]["operation"] == "c"
-        ),
-        next(
-            r
-            for r in retained
-            if r["entity_type"] == "shipment" and r["provenance"]["operation"] == "u"
-        ),
+        current_event("payment", "c"),
+        current_event("shipment", "u"),
         next(r for r in retained if r["op"] == "delete"),
     ]
     ids = {r["event_id"] for r in missing}
     faulty = [r for r in retained if r["event_id"] not in ids]
-    faulty.append(next(r for r in faulty if r["entity_type"] == "payment"))
+    # A one-shipment source can have just one payment. Redeliver another retained
+    # business observation in that case and report what was actually duplicated.
+    duplicate = next((r for r in faulty if r["entity_type"] == "payment"), faulty[0])
+    faulty.append(duplicate)
     corrections = repair(faulty, reference, retained)
     if {r["event_id"] for r in corrections} != ids:
         raise AssertionError("incorrect correction set")
     return {
         "source": "live PostgreSQL snapshot and retained Kafka records",
         "faults": [r["event_type"] for r in missing],
-        "duplicate_payment_deliveries_injected": 1,
+        "duplicate_payment_deliveries_injected": int(duplicate["entity_type"] == "payment"),
+        "duplicate_event_type": duplicate["event_type"],
         "repaired_revisions": len(corrections),
         "current_records_after_repair": len(reconstruct([*faulty, *corrections])),
         "source_state_equal": True,
