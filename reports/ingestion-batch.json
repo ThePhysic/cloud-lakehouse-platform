@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "scale": 300,
+  "repetitions": 3,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.5",
+  "sqlite": "3.45.3",
+  "full": {
+    "rows": 5225,
+    "bytes": 2243681,
+    "seconds": [
+      1.0341904000379145,
+      1.151395599823445,
+      0.9424966999795288
+    ],
+    "median_rows_per_second": 5052.3
+  },
+  "incremental": {
+    "rows": 523,
+    "bytes": 221994,
+    "seconds": [
+      0.13332130014896393,
+      0.1040546998847276,
+      0.1415072998497635
+    ],
+    "median_rows_per_second": 3922.9
+  },
+  "equal_revision_digest": "7b8b96820dc222f036b8c4ee011c53040946e8b22ad808a1ce64a928cd7366a6",
+  "cache": "new databases per trial; OS file cache retained",
+  "boundary": "read and hash input inside ingest_file, validate, insert immutable raw and revisions, commit; producer digest calculation excluded"
+}
