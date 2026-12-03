@@ -33,4 +33,8 @@ run "private_warehouse" {
     condition     = !aws_redshiftserverless_workgroup.warehouse[0].publicly_accessible && aws_redshiftserverless_workgroup.warehouse[0].base_capacity == 8
     error_message = "The temporary warehouse requires private access and bounded capacity."
   }
+  assert {
+    condition     = toset(jsondecode(aws_iam_role.service["warehouse"].assume_role_policy).Statement[0].Principal.Service) == toset(["redshift.amazonaws.com", "redshift-serverless.amazonaws.com"])
+    error_message = "The COPY role must trust the Redshift and Redshift Serverless principals."
+  }
 }

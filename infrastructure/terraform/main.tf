@@ -50,7 +50,11 @@ locals {
   bucket     = "${var.prefix}-${var.account_id}-${var.region}"
   prefix_arn = "arn:${data.aws_partition.current.partition}:s3:::${local.bucket}"
   database   = replace(var.prefix, "-", "_")
-  services   = { ingest = "lambda.amazonaws.com", glue = "glue.amazonaws.com", warehouse = "redshift.amazonaws.com" }
+  services = {
+    ingest    = ["lambda.amazonaws.com"]
+    glue      = ["glue.amazonaws.com"]
+    warehouse = ["redshift.amazonaws.com", "redshift-serverless.amazonaws.com"]
+  }
   revision = sha256(join("", [filesha256("${path.module}/../../cloud/glue_job.py"),
   filesha256("${path.module}/../../contracts/events.py"), filesha256("${path.module}/../../cloud/manifests.py")]))
 }
