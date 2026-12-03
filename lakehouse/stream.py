@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+from contextlib import ExitStack
 
 from delta.tables import DeltaTable
 from pyspark.sql import Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType
 
-from lakehouse.records import KEY, VERSION, decode, latest
+from lakehouse.records import KEY, VERSION, canonical_payload, decode, latest
 
 
 @F.udf(StringType())
@@ -69,36 +70,48 @@ def join_keys(cols):
     return " AND ".join(f"t.{col}=s.{col}" for col in cols)
 
 
+def observation_identities(frame):
+    # Compare persisted envelope fields, including on older tables whose semantic_hash
+    # covers only business payload. Keep timestamp microseconds and ignore transport metadata.
+    document = F.struct(
+        *VERSION,
+        "event_id",
+        "event_type",
+        "schema_version",
+        "correlation_id",
+        "op",
+        F.unix_micros("event_time").alias("event_us"),
+        F.unix_micros("ingested_at").alias("observed_us"),
+        F.array_sort(F.map_entries(canonical_payload())).alias("payload"),
+    )
+    keys = F.array(F.to_json(F.struct("event_id")), F.to_json(F.struct(*VERSION)))
+    return frame.select(
+        F.explode(keys).alias("identity"), F.sha2(F.to_json(document), 256).alias("digest")
+    )
+
+
 def apply_changes(frame, root, *, fail_after_history=False):
     frame = frame.cache()
     try:
         history_path = root + "/silver/history"
         history = ensure_table(frame, history_path)
-        conflict = (
-            frame.groupBy(*VERSION).agg(F.countDistinct("semantic_hash").alias("k")).where("k>1")
+        batch = (
+            observation_identities(frame)
+            .groupBy("identity")
+            .agg(F.min("digest").alias("first"), F.max("digest").alias("last"))
         )
-        if conflict.take(1):
-            raise ValueError(
-                "Conflicting entity version in incoming micro-batch; inspect restricted Bronze"
-            )
-        versions = Window.partitionBy(*VERSION).orderBy("ingested_at", "event_id", "origin")
+        retained = observation_identities(history.toDF())
+        if (
+            batch.join(retained, "identity", "left")
+            .where("first != last OR first != digest")
+            .take(1)
+        ):
+            raise ValueError("Conflicting event ID or entity version; inspect restricted Bronze")
+        versions = Window.partitionBy(*VERSION).orderBy("landed_at", "origin")
         incoming = frame.withColumn("rn", F.row_number().over(versions)).where("rn=1").drop("rn")
-        mismatch = (
-            history.toDF()
-            .alias("t")
-            .join(incoming.alias("s"), VERSION)
-            .where("t.semantic_hash <> s.semantic_hash")
-        )
-        if mismatch.take(1):
-            raise ValueError(
-                "Entity version conflicts with retained Silver history; inspect restricted Bronze"
-            )
         (
             history.alias("t")
             .merge(incoming.alias("s"), join_keys(VERSION))
-            .whenMatchedUpdate(
-                condition="s.ingested_at < t.ingested_at", set={"ingested_at": "s.ingested_at"}
-            )
             .whenNotMatchedInsertAll()
             .execute()
         )
@@ -109,10 +122,7 @@ def apply_changes(frame, root, *, fail_after_history=False):
         (
             current.alias("t")
             .merge(latest(incoming).alias("s"), join_keys(KEY))
-            .whenMatchedUpdateAll(
-                condition="s.entity_version > t.entity_version OR "
-                "(s.entity_version=t.entity_version AND s.ingested_at<t.ingested_at)"
-            )
+            .whenMatchedUpdateAll(condition="s.entity_version > t.entity_version")
             .whenNotMatchedInsertAll()
             .execute()
         )
@@ -144,6 +154,7 @@ def process(
             .start()
         )
         running.append(query)
+        supervisor.callback(query.stop)
         return query
 
     raw = stream_input(spark, input_path, kafka, kafka_options)
@@ -154,53 +165,53 @@ def process(
     )
     if continuous:
         ensure_table(spark.createDataFrame([], landed.schema), bronze)
-    land = launch(landed.writeStream.format("delta").option("path", bronze), "bronze")
-    stream = delta_stream(spark, bronze)
-    invalid = stream.where("NOT valid OR issue IS NOT NULL").select(
-        "origin",
-        "event_id",
-        "landed_at",
-        F.coalesce("issue", F.lit("invalid_envelope")).alias("rule"),
-        F.sha2("value", 256).alias("raw_sha256"),
-    )
-    quarantined = launch(
-        invalid.writeStream.format("delta").option("path", root + "/quarantine"), "quarantine"
-    )
-    accepted = stream.where("valid AND issue IS NULL").drop("value", "valid", "issue")
-    silver = launch(
-        accepted.writeStream.foreachBatch(
-            lambda df, _: apply_changes(df, root, fail_after_history=fail_after_history)
-        ),
-        "silver",
-    )
-    operational = (
-        accepted.where("entity_type='shipment'")
-        .withWatermark("event_time", "2 days")
-        .dropDuplicatesWithinWatermark(["source_system", "event_id"])
-        .select(
-            "source_system",
-            "entity_id",
-            "entity_version",
+    with ExitStack() as supervisor:
+        land = launch(landed.writeStream.format("delta").option("path", bronze), "bronze")
+        stream = delta_stream(spark, bronze)
+        invalid = stream.where("NOT valid OR issue IS NOT NULL").select(
+            "origin",
             "event_id",
-            "event_time",
-            "ingested_at",
             "landed_at",
-            "op",
-            "payload",
-            F.current_timestamp().alias("visible_at"),
+            F.coalesce("issue", F.lit("invalid_envelope")).alias("rule"),
+            F.sha2("value", 256).alias("raw_sha256"),
         )
-    )
-    live = launch(
-        operational.writeStream.format("delta").option(
-            "path", root + "/operational/shipment_events"
-        ),
-        "shipment-events",
-    )
-    if continuous:
-        try:
-            spark.streams.awaitAnyTermination()
-        finally:
+        quarantined = launch(
+            invalid.writeStream.format("delta").option("path", root + "/quarantine"), "quarantine"
+        )
+        accepted = stream.where("valid AND issue IS NULL").drop("value", "valid", "issue")
+        silver = launch(
+            accepted.writeStream.foreachBatch(
+                lambda df, _: apply_changes(df, root, fail_after_history=fail_after_history)
+            ),
+            "silver",
+        )
+        operational = (
+            accepted.where("entity_type='shipment'")
+            .withWatermark("event_time", "2 days")
+            .dropDuplicatesWithinWatermark(["source_system", "event_id"])
+            .select(
+                "source_system",
+                "entity_id",
+                "entity_version",
+                "event_id",
+                "event_time",
+                "ingested_at",
+                "landed_at",
+                "op",
+                "payload",
+                F.current_timestamp().alias("visible_at"),
+            )
+        )
+        live = launch(
+            operational.writeStream.format("delta").option(
+                "path", root + "/operational/shipment_events"
+            ),
+            "shipment-events",
+        )
+        if continuous:
+            while all(query.isActive for query in running):
+                running[0].awaitTermination(1)
             for query in running:
-                if query.isActive:
-                    query.stop()
-    return {"bronze": land, "quarantine": quarantined, "silver": silver, "operational": live}
+                if not query.isActive:
+                    query.awaitTermination()
+        return {"bronze": land, "quarantine": quarantined, "silver": silver, "operational": live}

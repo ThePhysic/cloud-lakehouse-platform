@@ -1,5 +1,5 @@
 -- Run in Databricks SQL as catalog owner with the target catalog/schema selected.
--- Bind :catalog_name, :schema_fqn, :performance_fqn and :receivables_fqn.
+-- Bind :catalog_name, :schema_fqn, :performance_fqn, :operations_fqn and :receivables_fqn.
 -- Principals must already exist. Keep parent catalog privileges narrowly scoped.
 GRANT USE CATALOG ON CATALOG IDENTIFIER(:catalog_name) TO `p7-business-analysts`;
 GRANT USE SCHEMA ON SCHEMA IDENTIFIER(:schema_fqn) TO `p7-business-analysts`;

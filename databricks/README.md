@@ -16,7 +16,7 @@ databricks bundle deploy -t demo
 databricks bundle run catchup -t demo
 ```
 
-Use the named job parameters `cutoff` and `controls_path` for later intervals. Record the job and pipeline run IDs, the release UUID, source cutoff, Silver history version, and the two view row counts. Replay the interval and compare business values.
+Use the named job parameters `cutoff` and `controls_path` for later intervals. Daily ledgers close at 23:59:59.999999 UTC. The cutoff string must match the ledger's `as_of` field. Record the job and pipeline run IDs, release UUID, source cutoff, Silver history version, shipment and receivables view row counts, and the provisional carrier view's last visibility time. The pipeline identity also needs read access to the operational shipment feed. Replay the interval and compare business values.
 
 Run `access.sql` with an administrative identity after the products exist. Test each grant using the named role's actual identity. A business analyst's query of shipment performance should succeed and its query of invoice receivables should fail with a permissions error. Check inherited catalog/schema privileges and underlying S3 access if both succeed. Keep analysts off the external location and raw Bronze paths. Inspect the named views in Catalog Explorer; the stored event IDs and source versions provide record-level drill-through beyond table lineage.
 

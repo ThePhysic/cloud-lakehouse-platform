@@ -15,7 +15,7 @@ python -m sources.generate --output .runs/spark-fixture --seed 42 --scale 100
 mkdir -p .runs/spark-landing
 cp .runs/spark-fixture/events.jsonl .runs/spark-landing/001.jsonl
 python -m lakehouse.job --input .runs/spark-landing --output .runs/lake \
-  --cutoff 2025-03-31T23:59:59Z --oracle .runs/spark-fixture/oracle.json \
+  --cutoff 2025-03-31T23:59:59.999999Z --oracle .runs/spark-fixture/oracle.json \
   --progress .runs/spark-progress.json
 python -m lakehouse.operations --lake .runs/lake --html .runs/operations.html
 ```
@@ -36,17 +36,19 @@ Run one streaming driver per lake root. A separate finite process can use `--mod
 |---|---|
 | `bronze/events` | Raw text, parsed envelope, arrival time, contract outcome, and source position per observation. Kafka origin includes topic, partition and offset. The restricted raw message retains PostgreSQL change provenance. |
 | `quarantine` | Diagnostic rule, event ID, origin, timestamp, and raw SHA-256 for a rejected observation. Resolve the origin under privileged access. |
-| `silver/history` | One canonical revision per source, entity type, business ID and version. Mismatched payloads at the same version stop processing. Exact redelivery is idempotent. |
+| `silver/history` | One canonical observation per globally stable event ID and per source, entity type, business ID and version. Reusing either identity with changed envelope fields stops processing. Transport provenance may differ on redelivery. |
 | `silver/current` | Highest known version per source/type/ID, including delete markers. Consumers of active state filter to upserts. |
 | `operational/shipment_events` | Provisional shipment feed deduplicated by source/event ID within a two-day event-time watermark. The dashboard selects the highest accepted version per shipment. |
 | `gold/shipments`, `gold/receivables` | Shipment counts per release, and exact USD cents per invoice per release. Versioned exports carry the same results. |
-| `publications` | Gate for a complete release. Each marker records its cutoff, UUID, immutable export path, source history version, publication time, and successful independent checks. |
+| `publications` | Gate for a complete release. Each marker records its cutoff, UUID, immutable export path, source history version, publication time, successful independent checks and control digest. |
 
-Both event occurrence and first source observation must be at or before the cutoff. Among eligible versions, the greatest entity version wins; a delete removes the entity. The reconciler checks source shipment, completion and on-time counts, total payment receipts and every invoice balance. Invoice balance equals issued amount plus signed adjustments minus allocated payments. Valid allocations match both sides in currency and account for each payment. Shipment timeliness uses actual delivery at or before the promise timestamp. Reconciliation uses the source contract's single USD currency.
+Both event occurrence and source observation must be at or before the cutoff. Among eligible versions, the greatest entity version wins. A delete removes the entity. A shipment enters the count at dispatch and becomes completed at actual delivery. A delivery at or before the promised time is on time. Daily controls end at the last UTC microsecond, and intraday controls apply through their specified instant. The reconciler checks the three shipment counts, total payment receipts, every invoice balance and total outstanding. Each invoice references a dispatched shipment belonging to the same customer. Its balance equals issued amount plus signed adjustments minus allocated payments. Valid allocations match both sides in currency and account for each payment. The source contract uses USD.
 
 The fixture starts from a January 31 source snapshot. For an earlier historical report, extract the applicable earlier snapshot and changes and supply independent controls for that cutoff.
 
-Read both Gold products for the same committed `release`. A crash between independent Delta writes may leave unreferenced files or rows. A rerun creates a new release after verification. The prior published release remains queryable. Records beyond the watermark can be dropped from the operational feed. Bronze and Silver retain them for reconciliation. The `numRowsDroppedByWatermark` state statistic records the live exclusion.
+Gold uses a single historical source owner per logistics entity type and business ID. A second source claiming the same key blocks publication even if that source later deleted its copy. Unique partner-owned records can contribute alongside PostgreSQL records.
+
+Read both Gold products for the same committed `release`. A crash between independent Delta writes may leave unreferenced files or rows. External parity checks use the single JSON record under the export's `release_metadata/` directory. The driver writes that record after the Delta marker commits. If metadata export fails, rerun publication to produce a complete new export. Older exports can be regenerated from retained source data and independently verified controls. The previous Delta release remains queryable. Records beyond the watermark can be dropped from the operational feed. Bronze and Silver retain them for reconciliation. The `numRowsDroppedByWatermark` state statistic records the live exclusion.
 
 ## Operating the lakehouse
 
@@ -56,6 +58,7 @@ Read both Gold products for the same committed `release`. A crash between indepe
 | New release is missing | Inspect the task error, versioned `quality/<attempt>` for row-level violations, contract quarantine, upstream lag and previous publication time. Correct the authoritative record with a new version or restore missing source records. Rerun against matching independent controls. |
 | Contract failure | Identify the rule and raw origin from quarantine. Correct the producer or explicitly version its contract and transformation. Deliver a corrected revision and verify its route through Silver and into the next release. |
 | Equal-version conflict | Compare the conflicting observations in restricted Bronze with the source owner. Reconstruct from the corrected authoritative source history in a fresh lake/checkpoint namespace and validate against controls before switching readers. |
+| Upgrading an older lake to strict event identity checks | New arrivals are checked against retained Silver columns. To validate old Bronze deliveries that may already have collapsed to one Silver revision, replay the original source observations into a fresh lake root. Compare its governed products with the old release and independent controls before promotion. |
 | Stream falls behind | Inspect Kafka end offsets, backlog, input rate, batch duration, state rows and watermark advancement in the saved progress or Spark UI. Check partition skew and worker health. Preserve Kafka retention headroom; recover from source snapshots if required offsets have expired. |
 | Stream query or state schema changes | Version the checkpoint namespace and reconstruct into a separate destination. Reconcile against the old published state before switching. Keep the current checkpoints available for rollback. |
 | Spark slowdown or many small files | Inspect measured plan and scan metrics, then reproduce the join, date-scan and compaction experiments. Do maintenance against an authorized path. Preserve Delta retention adequate for replay, readers and investigation. |

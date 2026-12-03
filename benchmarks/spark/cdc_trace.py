@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from contracts.events import validate
+from lakehouse.records import as_of, canonical_payload
 from lakehouse.runtime import session
 
 
@@ -13,7 +15,7 @@ def audit(spark, root, snapshot, progress):
     expected = {}
     with snapshot.open(encoding="utf-8") as handle:
         for line in handle:
-            r = json.loads(line)
+            r = validate(json.loads(line))
             key = (r["source_system"], r["entity_type"], r["entity_id"])
             if key in expected:
                 raise ValueError("Source snapshot contains a duplicate business identity")
@@ -21,7 +23,12 @@ def audit(spark, root, snapshot, progress):
                 r["entity_version"],
                 {k: None if v is None else str(v) for k, v in r["payload"].items()},
             )
-    current = spark.read.format("delta").load(root + "/silver/current").where("op='upsert'")
+    current = (
+        spark.read.format("delta")
+        .load(root + "/silver/current")
+        .where("op='upsert'")
+        .withColumn("payload", canonical_payload())
+    )
     records = current.select(
         "source_system", "entity_type", "entity_id", "entity_version", "payload"
     ).collect()
@@ -35,30 +42,51 @@ def audit(spark, root, snapshot, progress):
     release = (
         spark.read.format("delta")
         .load(root + "/publications")
-        .orderBy(F.desc("published_at"))
-        .first()
-    )
-    sample = (
-        bronze.where("entity_type='invoice' AND valid AND issue IS NULL")
-        .orderBy("entity_id", F.desc("entity_version"))
-        .select(
-            "entity_id",
-            "event_id",
-            "entity_version",
-            "origin",
-            F.get_json_object("value", "$.provenance").alias("source_provenance"),
+        .orderBy(
+            F.col("cutoff").cast("timestamp").desc(),
+            F.desc("history_version"),
+            F.desc("published_at"),
+            "release",
         )
         .first()
     )
-    provenance = json.loads(sample.source_provenance or "{}")
-    if not {"topic", "partition", "offset", "lsn", "operation"} <= provenance.keys():
-        raise ValueError("Sample invoice lacks a traceable source change position")
     balances = (
         spark.read.format("delta")
         .load(root + "/gold/receivables")
         .where(F.col("release") == release.release)
     )
-    balance = balances.where(F.col("invoice_id") == sample.entity_id).first()
+    pinned = (
+        spark.read.format("delta")
+        .option("versionAsOf", release.history_version)
+        .load(root + "/silver/history")
+    )
+    invoice_origins = (
+        as_of(pinned, release.cutoff)
+        .where("entity_type='invoice'")
+        .join(balances, F.col("entity_id") == F.col("invoice_id"))
+        .select(
+            "origin", "event_id", "entity_id", "entity_version", "currency", "outstanding_cents"
+        )
+    )
+    sample = (
+        invoice_origins.join(
+            bronze.where("valid AND issue IS NULL").select(
+                "origin",
+                "event_id",
+                F.get_json_object("value", "$.provenance").alias("source_provenance"),
+            ),
+            ["origin", "event_id"],
+        )
+        .orderBy("entity_id")
+        .first()
+    )
+    if sample is None:
+        raise ValueError(
+            "Published invoice has no matching Silver revision and Bronze source origin"
+        )
+    provenance = json.loads(sample.source_provenance or "{}")
+    if not {"topic", "partition", "offset", "lsn", "operation"} <= provenance.keys():
+        raise ValueError("Sample invoice lacks a traceable source change position")
     ops = spark.read.format("delta").load(root + "/operational/shipment_events")
     lag = ops.agg(
         F.expr("percentile_approx(unix_millis(visible_at)-unix_millis(landed_at),0.95)").alias(
@@ -91,8 +119,7 @@ def audit(spark, root, snapshot, progress):
         "sample_invoice": {
             **sample.asDict(),
             "source_provenance": provenance,
-            "currency": balance.currency,
-            "outstanding_cents": int(balance.outstanding_cents),
+            "outstanding_cents": int(sample.outstanding_cents),
         },
     }
 

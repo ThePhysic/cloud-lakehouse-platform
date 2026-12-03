@@ -10,7 +10,7 @@ ROOT = spark.conf.get("p7.lake_root")
 
 def published(product):
     manifests = spark.read.format("delta").load(ROOT + "/publications")
-    ordering = Window.partitionBy("cutoff").orderBy(
+    ordering = Window.partitionBy(F.col("cutoff").cast("timestamp")).orderBy(
         F.desc("history_version"), F.desc("published_at"), "release"
     )
     latest = manifests.withColumn("rn", F.row_number().over(ordering)).where("rn=1").drop("rn")

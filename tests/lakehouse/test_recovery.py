@@ -12,6 +12,7 @@ pytest.importorskip("delta")
 from pyspark.errors import StreamingQueryException
 from pyspark.sql import functions as F
 
+from contracts.controls import control_digest
 from lakehouse.products import publish
 from lakehouse.runtime import session
 from lakehouse.stream import process
@@ -67,6 +68,9 @@ def test_state_recovery_and_gated_correction(tmp_path, monkeypatch):
         process(spark, root, input_path=str(landing))
         recovery_seconds = perf_counter() - restart
         release1 = publish(spark, root, AS_OF, oracle)
+        [metadata_file] = (Path(release1["export"]) / "release_metadata").glob("part-*.json")
+        assert json.loads(metadata_file.read_text()) == release1
+        assert release1["control_digest"] == control_digest(oracle)
         current = read("silver/current").where("op='upsert'")
         expected = {
             (r["entity_type"], r["entity_id"], r["entity_version"], r["event_id"]): {
