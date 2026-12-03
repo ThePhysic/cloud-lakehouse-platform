@@ -1,0 +1,8 @@
+{
+  "runtime": "chrislusf/seaweedfs:4.27",
+  "requests": "two uploads, two receipt invocations, one raw readback",
+  "sha256": "1c3686b70fe4ffff532a6c3b30bae9cf5d1777bd61fbac178fc25d1ab7dd97ff",
+  "objects": 3,
+  "event_rows": 1766,
+  "source_bytes": 753067
+}

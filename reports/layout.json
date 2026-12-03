@@ -1,0 +1,53 @@
+{
+  "rows": 300000,
+  "repeats": 5,
+  "warmups": 1,
+  "cache": "warm OS cache, one DuckDB connection",
+  "distribution": "cyclic synthetic day, carrier and cost; one year, 12 time partitions",
+  "python": "3.12.5",
+  "duckdb": "1.4.2",
+  "threads": 2,
+  "hardware": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "logical_cpus": 16,
+  "results": {
+    "csv": {
+      "file_count": 1,
+      "stored_bytes": 7569500,
+      "records_returned": 23,
+      "median_seconds": 0.172217,
+      "seconds": [
+        0.172217,
+        0.144318,
+        0.17331,
+        0.158848,
+        0.177479
+      ]
+    },
+    "parquet": {
+      "file_count": 1,
+      "stored_bytes": 369683,
+      "records_returned": 23,
+      "median_seconds": 0.005595,
+      "seconds": [
+        0.004586,
+        0.004444,
+        0.005972,
+        0.00697,
+        0.005595
+      ]
+    },
+    "date_partitioned": {
+      "file_count": 12,
+      "stored_bytes": 494446,
+      "records_returned": 23,
+      "median_seconds": 0.008316,
+      "seconds": [
+        0.008316,
+        0.007734,
+        0.008056,
+        0.01129,
+        0.009259
+      ]
+    }
+  }
+}

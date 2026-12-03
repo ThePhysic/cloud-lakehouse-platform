@@ -1,0 +1,7 @@
+{
+  "sparkSubmit": {
+    "entryPoint": "s3://REPLACE_WITH_TERRAFORM_EMR_SCRIPT_OUTPUT",
+    "entryPointArguments": ["--manifest", "s3://DEMO_BUCKET/exports/RELEASE.manifest"],
+    "sparkSubmitParameters": "--conf spark.executor.instances=2 --conf spark.dynamicAllocation.enabled=false"
+  }
+}
