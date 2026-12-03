@@ -44,7 +44,7 @@ def normalize(line):
             ),
         )
         return True, tuple(record[k] for k in COLUMNS)
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, RecursionError) as exc:
         code = str(exc) if isinstance(exc, ContractError) else "invalid_json"
         return False, (hashlib.sha256(line.encode()).hexdigest(), code)
 

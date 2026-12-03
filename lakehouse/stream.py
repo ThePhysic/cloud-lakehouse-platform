@@ -21,7 +21,7 @@ def contract_issue(value):
         validate(json.loads(value))
     except ContractError as exc:
         return str(exc)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return "invalid_json"
     return None
 
