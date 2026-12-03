@@ -32,6 +32,10 @@ models:
         data_tests: [unique, not_null]
   - name: membership_monthly
     description: Active membership and monthly recurring subscription price by period close and location. Opening-location attribution for retention.
+  - name: location_history
+    description: One business-effective operating interval per location and effective instant. Source tombstones close an interval and equal-time revisions select the latest entity version.
+  - name: location_utilization
+    description: One row per site and UTC day with an operating interval, using the last operating capacity on that date.
   - name: shipment_features
     description: One observed dispatch per labeled shipment with pre-delivery observation time and first-known dispatch attributes.
     columns:

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import duckdb
 
+from contracts.controls import control_digest
 from contracts.events import validate
 from warehouse.common import (
     COLUMNS,
@@ -104,8 +105,8 @@ def source_digest(con, as_of):
     digest = hashlib.sha256()
     fields = ",".join(COLUMNS)
     cursor = con.execute(
-        f"select {fields} from p7_landing.events where ingested_at <= ?::date + time '23:59:59' "
-        "and event_time <= ?::date + time '23:59:59' order by event_id",
+        f"select {fields} from p7_landing.events where ingested_at < ?::date + interval '1 day' "
+        "and event_time < ?::date + interval '1 day' order by event_id",
         [as_of, as_of],
     )
     while rows := cursor.fetchmany(4096):
@@ -114,7 +115,7 @@ def source_digest(con, as_of):
     return digest.hexdigest()
 
 
-def export(con, state, as_of, controls_file, directory):
+def export(con, state, as_of, control_file_digest, control_content_digest, directory):
     products = {}
     for product, sort in PRODUCTS.items():
         cur = con.execute(f"select * from p7_work.{product} order by {sort}")
@@ -130,7 +131,8 @@ def export(con, state, as_of, controls_file, directory):
     release = {
         "as_of": as_of.isoformat(),
         "input_digest": source_digest(con, as_of),
-        "control_digest": sha_file(controls_file),
+        "control_digest": control_file_digest,
+        "control_content_digest": control_content_digest,
         "transform_digest": transform_digest(),
         "products": products,
         "quality_status": "passed",
@@ -180,7 +182,9 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
         }
         write_json(record_path, record)
         try:
-            controls = json.loads(controls_file.read_text(encoding="utf-8"))
+            control_bytes = controls_file.read_bytes()
+            controls = json.loads(control_bytes)
+            control_file_digest = hashlib.sha256(control_bytes).hexdigest()
             with tempfile.TemporaryDirectory(dir=state) as temporary:
                 temp = Path(temporary)
                 with duckdb.connect(str(db)) as con:
@@ -192,7 +196,14 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
                     check_controls(con, controls, as_of)
                     release_temp = temp / "release"
                     release_temp.mkdir()
-                    result = export(con, state, as_of, controls_file, release_temp)
+                    result = export(
+                        con,
+                        state,
+                        as_of,
+                        control_file_digest,
+                        control_digest(controls),
+                        release_temp,
+                    )
             record.update(
                 status="published", release_id=result["release_id"], classification="passed"
             )

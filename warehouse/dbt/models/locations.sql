@@ -1,3 +1,5 @@
-select entity_id as location_id,{{ field('name') }} as location_name,
-       {{ field('state_code') }} as state_code,{{ field('daily_capacity','integer') }} as daily_capacity
-{{ source_facts('location') }}
+select location_id,location_name,state_code,daily_capacity
+from (
+  select *,row_number() over (partition by location_id order by valid_from desc) as recency
+  from {{ ref('location_history') }}
+) l where recency=1

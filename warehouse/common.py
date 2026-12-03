@@ -140,7 +140,7 @@ class ControlFailure(ValueError):
 
 def check_controls(cursor, controls, as_of):
     # Require the source closing balances independently of the delivered event stream.
-    if controls["as_of"] != f"{as_of.isoformat()}T23:59:59Z":
+    if controls["as_of"] != f"{as_of.isoformat()}T23:59:59.999999Z":
         raise ValueError("source controls must cover the publication day in UTC")
 
     def rows(query):
@@ -151,6 +151,13 @@ def check_controls(cursor, controls, as_of):
         k: int(v) for k, v in rows("select invoice_id,outstanding_cents from p7_work.receivables")
     }
     expected = controls["invoice_balances_cents"]
+    if not isinstance(expected, dict) or any(
+        not isinstance(key, str) or not key.strip() or type(value) is not int or value < 0
+        for key, value in expected.items()
+    ):
+        raise ValueError(
+            "source invoice balances must map invoice IDs to nonnegative integer cents"
+        )
     differences = [
         {
             "rule": "invoice_balance",
@@ -177,6 +184,8 @@ def check_controls(cursor, controls, as_of):
         "outstanding_cents": sum(balances.values()),
     }
     for key, value in actual.items():
+        if type(controls.get(key)) is not int or controls[key] < 0:
+            raise ValueError(f"source control {key} must be a nonnegative integer")
         if int(value) != controls[key]:
             differences.append({"rule": key, "expected": controls[key], "actual": int(value)})
     if differences:
