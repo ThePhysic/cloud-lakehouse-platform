@@ -14,6 +14,8 @@ The experiment needs a new working directory. It injects an extra credit, verifi
 
 ## Model and publication
 
+The daily source control closes at exactly 23:59:59 UTC on the requested date. Records learned later, including fractional seconds after that instant, qualify for subsequent closes. The same instant is supplied to Spark for parity checks.
+
 ```mermaid
 flowchart LR
     A[Durable event batch] --> B[Immutable event history]

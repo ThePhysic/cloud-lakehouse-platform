@@ -1,6 +1,7 @@
 with revisions as (
     select * from {{ ref('membership_observations') }}
-    where event_time < {{ cutoff() }} and ingested_at < {{ cutoff() }}
+    where event_time <= {{ cutoff() }} and ingested_at <= {{ cutoff() }}
+      and valid_from <= {{ cutoff() }}
 ), ranked as (
     select *,row_number() over (
         partition by membership_id,valid_from order by entity_version desc

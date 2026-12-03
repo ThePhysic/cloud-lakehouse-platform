@@ -1,4 +1,5 @@
 """Load canonical source batches, run dbt, and atomically publish a reconciled release."""
+
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,18 @@ import duckdb
 
 from contracts.events import validate
 from warehouse.common import (
-    COLUMNS, EVENT_DDL, PRODUCTS, ControlFailure, canonical, check_controls, dates,
-    run_dbt, sha_file, utc_now, write_json,
+    COLUMNS,
+    EVENT_DDL,
+    PRODUCTS,
+    ControlFailure,
+    canonical,
+    check_controls,
+    dates,
+    run_dbt,
+    sha_file,
+    transform_digest,
+    utc_now,
+    write_json,
 )
 
 
@@ -27,6 +38,7 @@ def exclusive(state):
     with (state / "writer.lock").open("a+b") as lock:
         if os.name == "nt":
             import msvcrt
+
             if lock.tell() == 0:
                 lock.write(b"0")
                 lock.flush()
@@ -34,15 +46,21 @@ def exclusive(state):
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
+
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield
 
 
 def stage(con, path, staged, as_of):
     con.execute("create schema if not exists p7_landing")
-    con.execute(f"create table if not exists p7_landing.events ({EVENT_DDL}, batch_no bigint not null)")
+    con.execute(
+        f"create table if not exists p7_landing.events ({EVENT_DDL}, batch_no bigint not null)"
+    )
     con.execute("create table if not exists p7_landing.calendar (day date, is_month_end boolean)")
-    with path.open(encoding="utf-8-sig") as source, staged.open("w", encoding="utf-8", newline="\n") as dest:
+    with (
+        path.open(encoding="utf-8-sig") as source,
+        staged.open("w", encoding="utf-8", newline="\n") as dest,
+    ):
         for line in source:
             event = validate(json.loads(line))
             row = {k: event[k] for k in COLUMNS[:-1]}
@@ -50,9 +68,11 @@ def stage(con, path, staged, as_of):
             dest.write(canonical(row) + "\n")
     con.execute(f"create temp table incoming ({EVENT_DDL})")
     if staged.stat().st_size:
-        con.execute("insert into incoming by name select * from read_json_auto(?,timestampformat='iso',"
-                    "auto_detect=false,columns={" +
-                    ",".join(f"'{c}': 'VARCHAR'" for c in COLUMNS) + "})", [str(staged)])
+        con.execute(
+            "insert into incoming by name select * from read_json_auto(?,timestampformat='iso',"
+            "auto_detect=false,columns={" + ",".join(f"'{c}': 'VARCHAR'" for c in COLUMNS) + "})",
+            [str(staged)],
+        )
     con.execute("create temp table distinct_events as select distinct * from incoming")
     column_list = ",".join(COLUMNS)
     conflicts = con.execute(f"""
@@ -72,7 +92,10 @@ def stage(con, path, staged, as_of):
     con.execute("""insert into p7_landing.events select d.*,
         (select coalesce(max(batch_no),0)+1 from p7_landing.events) from distinct_events d
         where not exists (select 1 from p7_landing.events e where e.event_id=d.event_id)""")
-    first = con.execute("select cast(min(event_time) as date) from p7_landing.events").fetchone()[0] or as_of
+    first = (
+        con.execute("select cast(min(event_time) as date) from p7_landing.events").fetchone()[0]
+        or as_of
+    )
     con.execute("delete from p7_landing.calendar")
     con.executemany("insert into p7_landing.calendar values (?,?)", list(dates(first, as_of)))
 
@@ -80,8 +103,11 @@ def stage(con, path, staged, as_of):
 def source_digest(con, as_of):
     digest = hashlib.sha256()
     fields = ",".join(COLUMNS)
-    cursor = con.execute(f"select {fields} from p7_landing.events where ingested_at < ?::date + interval '1 day' "
-                         "and event_time < ?::date + interval '1 day' order by event_id", [as_of, as_of])
+    cursor = con.execute(
+        f"select {fields} from p7_landing.events where ingested_at <= ?::date + time '23:59:59' "
+        "and event_time <= ?::date + time '23:59:59' order by event_id",
+        [as_of, as_of],
+    )
     while rows := cursor.fetchmany(4096):
         for row in rows:
             digest.update((canonical([str(v) for v in row]) + "\n").encode())
@@ -101,14 +127,22 @@ def export(con, state, as_of, controls_file, directory):
                 writer.writerows(batch)
                 count += len(batch)
         products[product] = {"file": file.name, "rows": count, "sha256": sha_file(file)}
-    release = {"as_of": as_of.isoformat(), "input_digest": source_digest(con, as_of),
-               "control_digest": sha_file(controls_file), "products": products, "quality_status": "passed"}
+    release = {
+        "as_of": as_of.isoformat(),
+        "input_digest": source_digest(con, as_of),
+        "control_digest": sha_file(controls_file),
+        "transform_digest": transform_digest(),
+        "products": products,
+        "quality_status": "passed",
+    }
     key = hashlib.sha256(canonical(release).encode()).hexdigest()
     destination = state / "releases" / key
     destination.parent.mkdir(exist_ok=True)
     if destination.exists():
         saved = json.loads((destination / "manifest.json").read_text(encoding="utf-8"))
-        if any(sha_file(destination / spec["file"]) != spec["sha256"] for spec in products.values()):
+        if any(
+            sha_file(destination / spec["file"]) != spec["sha256"] for spec in products.values()
+        ):
             raise ValueError("existing immutable release failed checksum")
         if any(saved.get(k) != v for k, v in release.items()) or saved.get("release_id") != key:
             raise ValueError("existing immutable manifest failed content verification")
@@ -118,7 +152,9 @@ def export(con, state, as_of, controls_file, directory):
         write_json(directory / "manifest.json", release)
         os.rename(directory, destination)
     current_path = state / "current.json"
-    current = json.loads(current_path.read_text(encoding="utf-8")) if current_path.exists() else None
+    current = (
+        json.loads(current_path.read_text(encoding="utf-8")) if current_path.exists() else None
+    )
     if current is None or current["as_of"] <= as_of.isoformat():
         write_json(current_path, release)
     return release
@@ -136,7 +172,12 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
         record_path = attempts / (attempt_id + ".json")
         logs = state / "logs" / attempt_id
         db = state / "warehouse.duckdb"
-        record = {"attempt_id": attempt_id, "started_at": utc_now(), "as_of": as_of.isoformat(), "status": "running"}
+        record = {
+            "attempt_id": attempt_id,
+            "started_at": utc_now(),
+            "as_of": as_of.isoformat(),
+            "status": "running",
+        }
         write_json(record_path, record)
         try:
             controls = json.loads(controls_file.read_text(encoding="utf-8"))
@@ -152,7 +193,9 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
                     release_temp = temp / "release"
                     release_temp.mkdir()
                     result = export(con, state, as_of, controls_file, release_temp)
-            record.update(status="published", release_id=result["release_id"], classification="passed")
+            record.update(
+                status="published", release_id=result["release_id"], classification="passed"
+            )
             return result
         except Exception as exc:
             record.update(status="failed", classification=type(exc).__name__)
@@ -161,8 +204,12 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
             elif isinstance(exc, RuntimeError) and db.exists():
                 try:
                     with duckdb.connect(str(db), read_only=True) as con:
-                        issues = con.execute("select record_id,issue from p7_work.reconciliation order by issue,record_id")
-                        record["reconciliation"] = [{"record_id": r, "issue": i} for r, i in issues.fetchall()]
+                        issues = con.execute(
+                            "select record_id,issue from p7_work.reconciliation order by issue,record_id"
+                        )
+                        record["reconciliation"] = [
+                            {"record_id": r, "issue": i} for r, i in issues.fetchall()
+                        ]
                 except duckdb.Error:
                     pass
             raise
@@ -176,7 +223,11 @@ def main():
     cli.add_argument("--input", type=Path, required=True)
     cli.add_argument("--state", type=Path, required=True)
     cli.add_argument("--as-of", type=date.fromisoformat, required=True)
-    cli.add_argument("--oracle", type=Path, help="Independent controls for the as-of day (default beside input: oracle.json)")
+    cli.add_argument(
+        "--oracle",
+        type=Path,
+        help="Independent controls for the as-of day (default beside input: oracle.json)",
+    )
     cli.add_argument("--full-refresh", action="store_true")
     args = cli.parse_args()
     print(publish(args.input, args.state, args.as_of, args.oracle, args.full_refresh)["release_id"])

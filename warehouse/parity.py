@@ -1,4 +1,5 @@
 """Compare equivalent local warehouse and Spark release products at a shared cutoff."""
+
 import argparse
 import csv
 import json
@@ -24,8 +25,8 @@ def compare(warehouse_release, spark_release):
     warehouse_release, spark_release = Path(warehouse_release), Path(spark_release)
     checked = {}
     for product, columns, key in (
-        ("shipments", ("shipment_count","completed","on_time"), ()),
-        ("receivables", ("invoice_id","currency","outstanding_cents"), ("invoice_id",)),
+        ("shipments", ("shipment_count", "completed", "on_time"), ()),
+        ("receivables", ("invoice_id", "currency", "outstanding_cents"), ("invoice_id",)),
     ):
         expected = read_rows([warehouse_release / f"{product}.csv"], columns, key)
         shards = list((spark_release / product).glob("part-*.csv"))
@@ -43,4 +44,4 @@ if __name__ == "__main__":
     cli.add_argument("--warehouse-release", type=Path, required=True)
     cli.add_argument("--spark-release", type=Path, required=True)
     args = cli.parse_args()
-    print(json.dumps(compare(args.warehouse_release,args.spark_release)))
+    print(json.dumps(compare(args.warehouse_release, args.spark_release)))

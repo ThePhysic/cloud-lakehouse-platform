@@ -11,5 +11,5 @@ select f.shipment_id, f.dispatch_event_id, f.carrier_id, f.route_id, f.dispatche
        greatest(s.outcome_known_at, s.delivered_at) as outcome_known_at,
        case when s.delivered_at > f.promised_at then 1 else 0 end as delayed
 from dispatches f join {{ ref('shipments_detail') }} s on s.shipment_id = f.shipment_id
-where f.observation = 1 and s.status = 'delivered' and s.delivered_at < {{ cutoff() }}
+where f.observation = 1 and s.status = 'delivered' and s.delivered_at <= {{ cutoff() }}
   and greatest(f.ingested_at, f.dispatched_at) < s.delivered_at

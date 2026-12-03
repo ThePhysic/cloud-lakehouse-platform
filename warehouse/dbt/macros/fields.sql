@@ -6,7 +6,7 @@ cast(nullif(
 {%- endmacro %}
 
 {% macro cutoff() -%}
-cast('{{ var("as_of") }}' as date) + interval '1 day'
+cast('{{ var("as_of") }} 23:59:59' as timestamp)
 {%- endmacro %}
 
 {% macro source_facts(kind) -%}
