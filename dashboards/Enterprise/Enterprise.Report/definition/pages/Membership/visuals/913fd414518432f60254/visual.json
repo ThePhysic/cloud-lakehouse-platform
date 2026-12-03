@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "913fd414518432f60254",
+  "position": {
+    "x": 24,
+    "y": 24,
+    "z": 24,
+    "height": 270,
+    "width": 560
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "month_end"
+                }
+              },
+              "queryRef": "membership_monthly.month_end",
+              "nativeQueryRef": "month_end"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "Active"
+                }
+              },
+              "queryRef": "membership_monthly.Active",
+              "nativeQueryRef": "Active"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "New memberships"
+                }
+              },
+              "queryRef": "membership_monthly.New memberships",
+              "nativeQueryRef": "New memberships"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Memberships by reporting period'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

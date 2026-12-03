@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "36a94689d353877d8d1a",
+  "position": {
+    "x": 24,
+    "y": 310,
+    "z": 310,
+    "height": 192,
+    "width": 1170
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "location_utilization"
+                    }
+                  },
+                  "Property": "location_id"
+                }
+              },
+              "queryRef": "location_utilization.location_id",
+              "nativeQueryRef": "location_id"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "location_utilization"
+                    }
+                  },
+                  "Property": "Utilization"
+                }
+              },
+              "queryRef": "location_utilization.Utilization",
+              "nativeQueryRef": "Utilization"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Location utilization'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "f64c2c78d0fcce007f7c",
+  "position": {
+    "x": 24,
+    "y": 518,
+    "z": 518,
+    "height": 100,
+    "width": 1170
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "publication"
+                    }
+                  },
+                  "Property": "as_of"
+                }
+              },
+              "queryRef": "publication.as_of",
+              "nativeQueryRef": "as_of"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "publication"
+                    }
+                  },
+                  "Property": "published_at"
+                }
+              },
+              "queryRef": "publication.published_at",
+              "nativeQueryRef": "published_at"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "publication"
+                    }
+                  },
+                  "Property": "quality_status"
+                }
+              },
+              "queryRef": "publication.quality_status",
+              "nativeQueryRef": "quality_status"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Published data'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

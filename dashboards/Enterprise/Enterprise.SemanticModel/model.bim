@@ -1,0 +1,399 @@
+{
+  "name": "Enterprise",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "sourceQueryCulture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "ReleaseFolder",
+        "kind": "m",
+        "expression": "\"C:/p7/releases/SET_RELEASE_FOLDER\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "shipments",
+        "columns": [
+          {
+            "name": "shipment_count",
+            "dataType": "int64",
+            "sourceColumn": "shipment_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "completed",
+            "dataType": "int64",
+            "sourceColumn": "completed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time",
+            "dataType": "int64",
+            "sourceColumn": "on_time",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "shipments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Data = Csv.Document(File.Contents(ReleaseFolder & \"/shipments.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"shipment_count\", Int64.Type}, {\"completed\", Int64.Type}, {\"on_time\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Shipments",
+            "expression": "SUM(shipments[shipment_count])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Completed shipments",
+            "expression": "SUM(shipments[completed])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "On time",
+            "expression": "DIVIDE(SUM(shipments[on_time]), SUM(shipments[completed]))",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "receivables",
+        "columns": [
+          {
+            "name": "invoice_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "sourceColumn": "customer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "currency",
+            "dataType": "string",
+            "sourceColumn": "currency",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "age_bucket",
+            "dataType": "string",
+            "sourceColumn": "age_bucket",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "issued_cents",
+            "dataType": "int64",
+            "sourceColumn": "issued_cents",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "outstanding_cents",
+            "dataType": "int64",
+            "sourceColumn": "outstanding_cents",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "allocated_cents",
+            "dataType": "int64",
+            "sourceColumn": "allocated_cents",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "receivables",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Data = Csv.Document(File.Contents(ReleaseFolder & \"/receivables.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"invoice_id\", type text}, {\"customer_id\", type text}, {\"currency\", type text}, {\"age_bucket\", type text}, {\"issued_cents\", Int64.Type}, {\"outstanding_cents\", Int64.Type}, {\"allocated_cents\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Outstanding USD",
+            "expression": "DIVIDE(SUM(receivables[outstanding_cents]), 100)",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Allocated USD",
+            "expression": "DIVIDE(SUM(receivables[allocated_cents]), 100)",
+            "formatString": "$#,0.00"
+          }
+        ]
+      },
+      {
+        "name": "membership_monthly",
+        "columns": [
+          {
+            "name": "month_end",
+            "dataType": "dateTime",
+            "sourceColumn": "month_end",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_id",
+            "dataType": "string",
+            "sourceColumn": "location_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "opening_active",
+            "dataType": "int64",
+            "sourceColumn": "opening_active",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "active_memberships",
+            "dataType": "int64",
+            "sourceColumn": "active_memberships",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "new_memberships",
+            "dataType": "int64",
+            "sourceColumn": "new_memberships",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancellations",
+            "dataType": "int64",
+            "sourceColumn": "cancellations",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "retained",
+            "dataType": "int64",
+            "sourceColumn": "retained",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mrr_cents",
+            "dataType": "int64",
+            "sourceColumn": "mrr_cents",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "membership_monthly",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Data = Csv.Document(File.Contents(ReleaseFolder & \"/membership_monthly.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month_end\", type datetime}, {\"location_id\", type text}, {\"opening_active\", Int64.Type}, {\"active_memberships\", Int64.Type}, {\"new_memberships\", Int64.Type}, {\"cancellations\", Int64.Type}, {\"retained\", Int64.Type}, {\"mrr_cents\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Active",
+            "expression": "CALCULATE(SUM(membership_monthly[active_memberships]), LASTDATE(membership_monthly[month_end]))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "MRR USD",
+            "expression": "DIVIDE(CALCULATE(SUM(membership_monthly[mrr_cents]), LASTDATE(membership_monthly[month_end])), 100)",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "New memberships",
+            "expression": "SUM(membership_monthly[new_memberships])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Churn",
+            "expression": "DIVIDE(SUM(membership_monthly[cancellations]), SUM(membership_monthly[opening_active]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Retention",
+            "expression": "DIVIDE(SUM(membership_monthly[retained]), SUM(membership_monthly[opening_active]))",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "location_utilization",
+        "columns": [
+          {
+            "name": "visit_day",
+            "dataType": "dateTime",
+            "sourceColumn": "visit_day",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_id",
+            "dataType": "string",
+            "sourceColumn": "location_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "visits",
+            "dataType": "int64",
+            "sourceColumn": "visits",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "daily_capacity",
+            "dataType": "int64",
+            "sourceColumn": "daily_capacity",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "location_utilization",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Data = Csv.Document(File.Contents(ReleaseFolder & \"/location_utilization.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"visit_day\", type datetime}, {\"location_id\", type text}, {\"visits\", Int64.Type}, {\"daily_capacity\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Utilization",
+            "expression": "DIVIDE(SUM(location_utilization[visits]), SUM(location_utilization[daily_capacity]))",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "locations",
+        "columns": [
+          {
+            "name": "location_id",
+            "dataType": "string",
+            "sourceColumn": "location_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_name",
+            "dataType": "string",
+            "sourceColumn": "location_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state_code",
+            "dataType": "string",
+            "sourceColumn": "state_code",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "locations",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Data = Csv.Document(File.Contents(ReleaseFolder & \"/locations.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"location_id\", type text}, {\"location_name\", type text}, {\"state_code\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "publication",
+        "columns": [
+          {
+            "name": "as_of",
+            "dataType": "string",
+            "sourceColumn": "as_of",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "published_at",
+            "dataType": "string",
+            "sourceColumn": "published_at",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quality_status",
+            "dataType": "string",
+            "sourceColumn": "quality_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "release_id",
+            "dataType": "string",
+            "sourceColumn": "release_id",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "publication",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Metadata = Json.Document(File.Contents(ReleaseFolder & \"/manifest.json\")),",
+                "    Selected = Record.SelectFields(Metadata, {\"as_of\", \"published_at\", \"quality_status\", \"release_id\"}),",
+                "    Typed = Table.TransformColumnTypes(Table.FromRecords({Selected}), {{\"as_of\", type text}, {\"published_at\", type text}, {\"quality_status\", type text}, {\"release_id\", type text}})",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "measures": []
+      }
+    ],
+    "relationships": [
+      {
+        "name": "membership_monthly_by_location",
+        "fromTable": "membership_monthly",
+        "fromColumn": "location_id",
+        "toTable": "locations",
+        "toColumn": "location_id"
+      },
+      {
+        "name": "location_utilization_by_location",
+        "fromTable": "location_utilization",
+        "fromColumn": "location_id",
+        "toTable": "locations",
+        "toColumn": "location_id"
+      }
+    ]
+  }
+}

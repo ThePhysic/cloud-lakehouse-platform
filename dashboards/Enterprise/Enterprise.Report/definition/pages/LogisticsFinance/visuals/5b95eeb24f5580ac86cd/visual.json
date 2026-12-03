@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "5b95eeb24f5580ac86cd",
+  "position": {
+    "x": 24,
+    "y": 154,
+    "z": 154,
+    "height": 348,
+    "width": 560
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "receivables"
+                    }
+                  },
+                  "Property": "age_bucket"
+                }
+              },
+              "queryRef": "receivables.age_bucket",
+              "nativeQueryRef": "age_bucket"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "receivables"
+                    }
+                  },
+                  "Property": "Outstanding USD"
+                }
+              },
+              "queryRef": "receivables.Outstanding USD",
+              "nativeQueryRef": "Outstanding USD"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outstanding receivables by age'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

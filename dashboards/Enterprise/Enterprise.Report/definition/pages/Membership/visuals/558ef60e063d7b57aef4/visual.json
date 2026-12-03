@@ -1,0 +1,101 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "558ef60e063d7b57aef4",
+  "position": {
+    "x": 598,
+    "y": 24,
+    "z": 24,
+    "height": 270,
+    "width": 596
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "month_end"
+                }
+              },
+              "queryRef": "membership_monthly.month_end",
+              "nativeQueryRef": "month_end"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "MRR USD"
+                }
+              },
+              "queryRef": "membership_monthly.MRR USD",
+              "nativeQueryRef": "MRR USD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "Churn"
+                }
+              },
+              "queryRef": "membership_monthly.Churn",
+              "nativeQueryRef": "Churn"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "membership_monthly"
+                    }
+                  },
+                  "Property": "Retention"
+                }
+              },
+              "queryRef": "membership_monthly.Retention",
+              "nativeQueryRef": "Retention"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Subscription performance'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

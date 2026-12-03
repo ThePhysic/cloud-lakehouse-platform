@@ -1,0 +1,87 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "036969b25bc3819629ec",
+  "position": {
+    "x": 598,
+    "y": 154,
+    "z": 154,
+    "height": 348,
+    "width": 596
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "receivables"
+                    }
+                  },
+                  "Property": "customer_id"
+                }
+              },
+              "queryRef": "receivables.customer_id",
+              "nativeQueryRef": "customer_id"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "receivables"
+                    }
+                  },
+                  "Property": "Outstanding USD"
+                }
+              },
+              "queryRef": "receivables.Outstanding USD",
+              "nativeQueryRef": "Outstanding USD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "receivables"
+                    }
+                  },
+                  "Property": "Allocated USD"
+                }
+              },
+              "queryRef": "receivables.Allocated USD",
+              "nativeQueryRef": "Allocated USD"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customer balances'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
