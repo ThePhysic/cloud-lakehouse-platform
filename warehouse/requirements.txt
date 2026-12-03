@@ -1,0 +1,7 @@
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+dbt-redshift==1.11.2
+boto3==1.44.18
+sqlparse>=0.6
+redshift-connector>=2.1.14
+duckdb==1.4.2

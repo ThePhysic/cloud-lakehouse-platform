@@ -1,0 +1,18 @@
+p7:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('P7_WH_DB', ':memory:') }}"
+      schema: p7_work
+      threads: 2
+    managed:
+      type: redshift
+      host: "{{ env_var('P7_RS_HOST', 'unset.invalid') }}"
+      port: "{{ env_var('P7_RS_PORT', '5439') | int }}"
+      dbname: "{{ env_var('P7_RS_DB', 'dev') }}"
+      user: "{{ env_var('P7_RS_USER', 'unused') }}"
+      password: "{{ env_var('P7_RS_PASSWORD', '') }}"
+      schema: p7_work
+      sslmode: verify-full
+      threads: 2

@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: p7_landing
+    schema: p7_landing
+    tables:
+      - name: events
+        description: Immutable full entity versions admitted by a single loader. Batch number denotes durable landing order.
+      - name: calendar
+        description: UTC dates spanning source history through the reporting date. Includes previous month-end.

@@ -1,0 +1,39 @@
+version: 2
+models:
+  - name: event_history
+    description: One admitted full source observation per event_id, incremented by durable landing sequence. Owner is data engineering.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+  - name: shipments_detail
+    description: One current shipment per source shipment identifier at the publication cutoff.
+    columns:
+      - name: shipment_id
+        data_tests: [unique, not_null]
+  - name: membership_history
+    description: One membership revision per business-effective interval as known by publication cutoff. Upper interval bounds are exclusive.
+    columns:
+      - name: membership_sk
+        data_tests: [unique, not_null]
+  - name: receivables
+    description: One invoice balance in its currency at cutoff. Sum across invoices of the same currency within one reporting date.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+  - name: visits
+    description: One visit with membership plan effective when the visit occurred.
+    columns:
+      - name: visit_id
+        data_tests: [unique, not_null]
+  - name: billing
+    description: One billing charge with the plan effective at charge time.
+    columns:
+      - name: billing_id
+        data_tests: [unique, not_null]
+  - name: membership_monthly
+    description: Active membership and monthly recurring subscription price by period close and location. Opening-location attribution for retention.
+  - name: shipment_features
+    description: One observed dispatch per labeled shipment with pre-delivery observation time and first-known dispatch attributes.
+    columns:
+      - name: shipment_id
+        data_tests: [unique, not_null]

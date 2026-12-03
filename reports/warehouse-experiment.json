@@ -1,0 +1,79 @@
+{
+  "cache": "OS cache uncontrolled; fresh experiment state",
+  "duckdb": "1.4.2",
+  "example_lineage": {
+    "entity_id": "A0",
+    "entity_type": "adjustment",
+    "entity_version": "1",
+    "event_id": "38dde198-e59e-5b6e-bf2c-380c14e372dd",
+    "invoice_id": "I0"
+  },
+  "expected_outstanding_cents": 2947285,
+  "failed_candidate": [
+    {
+      "actual": 51285,
+      "expected": 51286,
+      "record_id": "I95",
+      "rule": "invoice_balance"
+    },
+    {
+      "actual": 2947284,
+      "expected": 2947285,
+      "rule": "outstanding_cents"
+    }
+  ],
+  "known_plan_correction": {
+    "entity_version": "3",
+    "location_id": "L0",
+    "member_id": "U0",
+    "membership_id": "M0",
+    "membership_sk": "45494727-aa50-53c7-8aa0-9169d4db78f9",
+    "monthly_price_cents": "16900",
+    "plan_id": "P2",
+    "status": "active",
+    "valid_from": "2025-02-02 00:00:00",
+    "valid_to": "2025-03-25 00:00:00"
+  },
+  "measurement": "One end-to-end run per step, including landing, dbt build/tests and CSV export.",
+  "membership_mrr_cents": 1296500,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.5",
+  "scale": 100,
+  "seed": 42,
+  "trials": {
+    "clean_full": {
+      "as_of": "2025-03-31",
+      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
+      "seconds": 24.475
+    },
+    "incremental_correction": {
+      "as_of": "2025-03-31",
+      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
+      "seconds": 21.908
+    },
+    "january_snapshot": {
+      "as_of": "2025-01-31",
+      "release_id": "1825898fa0217954d67504cc923f94f4a4f7659429ac6d15428b338311fb0e1f",
+      "seconds": 15.539
+    },
+    "replay": {
+      "as_of": "2025-03-31",
+      "release_id": "eaf7820ff57143f4b5c8e0482ee6e5bf0fee584a86f18419cb8349452b1994a4",
+      "seconds": 29.492
+    }
+  },
+  "verified_products": {
+    "billing": 268,
+    "cohort_retention": 5,
+    "location_utilization": 450,
+    "locations": 5,
+    "membership_history": 149,
+    "membership_monthly": 15,
+    "receivable_lineage": 322,
+    "receivables": 100,
+    "shipment_features": 47,
+    "shipments": 1,
+    "shipments_detail": 100,
+    "visits": 713
+  }
+}
