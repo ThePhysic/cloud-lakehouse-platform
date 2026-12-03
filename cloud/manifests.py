@@ -27,7 +27,9 @@ def put_once(s3, bucket, key, body, **options):
 def identity(manifest):
     digest = manifest["sha256"]
     digest_bytes(digest)
-    date.fromisoformat(manifest["as_of"])
+    day = manifest.get("as_of")
+    if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+        raise ValueError("Expected a canonical YYYY-MM-DD delivery day")
     if (
         manifest.get("key") != f"raw/{digest}.jsonl"
         or type(manifest.get("bytes")) is not int

@@ -31,6 +31,8 @@ Glue reads the receipted raw object, validates the shared contracts and writes a
 
 The EMR Serverless experiment uses `cloud/emr_profile.py` and the sample Spark-submit payload. Substitute the `emr_script` output and a real versioned manifest. Use a temporary Spark application with auto-stop, a scoped execution role with read access to these objects, and a bounded execution timeout. The entry point reads only the manifest's files and reports counts by entity and operation with a physical plan. ECS and MSK are optional hosting choices; the exercised integrations use local containers and Kafka.
 
+An Airflow retry reattaches to the previous Databricks run. An observed terminal failure permits the next numbered attempt to start fresh. A timeout while observing a job keeps its original run identity. For a deliberate CLI replay, provide a new `--invocation` value. The Athena catalog table name incorporates the prepared object location so a rebuilt Glue attempt is queried at its own prefix.
+
 ### Cost experiment and teardown
 
 The comparable layout query on 300,000 synthetic shipment rows used two DuckDB threads. The CSV occupied 7,569,500 bytes; Zstandard Parquet occupied 369,683 bytes. Splitting this small Parquet dataset across 12 time partitions increased stored size to 494,446 bytes and increased median query time on this host. The result supports keeping small datasets together. The Spark report covers date pruning on a larger, differently distributed workload. [Layout timings and methodology](../reports/layout.json) · [Spark measurements](../reports/lakehouse.md)

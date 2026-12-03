@@ -93,7 +93,7 @@ def check_athena(day, digest):
         raise ValueError("Unexpected prepared data prefix")
     database, workgroup = os.environ["P7_GLUE_DATABASE"], os.environ["P7_ATHENA_WORKGROUP"]
     client = boto3.client("athena")
-    table = f"delivery_{release}"
+    table = "delivery_" + hashlib.sha256(location.encode()).hexdigest()
     ddl = (
         f"CREATE EXTERNAL TABLE IF NOT EXISTS {table} (event_id string,event_type string,source_system string,"
         "schema_version int,entity_type string,entity_id string,entity_version bigint,event_time timestamp,"
@@ -161,24 +161,33 @@ def warehouse(day, digest, oracle):
     )
 
 
-def databricks_run(day, digest):
+def databricks_run(day, digest, invocation, attempt):
     from databricks.sdk import WorkspaceClient
-    from databricks.sdk.service.jobs import RunResultState
+    from databricks.sdk.errors import OperationFailed
+    from databricks.sdk.service.jobs import RunLifeCycleState, RunResultState
 
-    if not re.fullmatch("[a-f0-9]{64}", digest):
-        raise ValueError("Invalid source digest")
+    if not re.fullmatch("[a-f0-9]{64}", digest) or not invocation or attempt < 1:
+        raise ValueError("Expected a source digest, run identifier and positive attempt")
     job = int(os.environ["P7_DATABRICKS_JOB"])
-    cutoff = f"{day.isoformat()}T23:59:59Z"
+    cutoff = f"{day.isoformat()}T23:59:59.999999Z"
     path = os.environ["P7_CONTROLS_VOLUME"].rstrip("/") + f"/{day}/{digest}/oracle.json"
     job_params = {"cutoff": cutoff, "controls_path": path}
-    key = hashlib.sha256(f"{job}:{day}:{digest}:{path}".encode()).hexdigest()
-    run = WorkspaceClient().jobs.run_now(
-        job_id=job, job_parameters=job_params, idempotency_token=key
-    )
-    result = run.result(timeout=timedelta(minutes=50))
-    if result.state.result_state != RunResultState.SUCCESS:
-        raise RuntimeError(f"Databricks run {result.run_id} ended with {result.state.result_state}")
-    print(json.dumps({"run_id": result.run_id, "cutoff": cutoff}))
+    jobs = WorkspaceClient().jobs
+    for number in range(1, attempt + 1):
+        key = hashlib.sha256(
+            json.dumps([job, day.isoformat(), digest, path, invocation, number]).encode()
+        ).hexdigest()
+        run = jobs.run_now(job_id=job, job_parameters=job_params, idempotency_token=key)
+        try:
+            result = run.result(timeout=timedelta(minutes=50))
+        except OperationFailed:
+            result = jobs.get_run(run_id=run.run_id)
+            if result.state.life_cycle_state != RunLifeCycleState.INTERNAL_ERROR:
+                raise
+        if result.state.result_state == RunResultState.SUCCESS:
+            print(json.dumps({"run_id": result.run_id, "cutoff": cutoff}))
+            return
+    raise RuntimeError(f"Databricks run {result.run_id} ended with {result.state.result_state}")
 
 
 if __name__ == "__main__":
@@ -187,12 +196,14 @@ if __name__ == "__main__":
     parser.add_argument("--day", type=date.fromisoformat, required=True)
     parser.add_argument("--digest", required=True)
     parser.add_argument("--oracle", type=Path)
+    parser.add_argument("--invocation", default="manual")
+    parser.add_argument("--attempt", type=int, default=1)
     args = parser.parse_args()
     if args.action == "warehouse":
         if not args.oracle:
             parser.error("warehouse requires trusted source --oracle")
         warehouse(args.day, args.digest, args.oracle)
+    elif args.action == "databricks":
+        databricks_run(args.day, args.digest, args.invocation, args.attempt)
     else:
-        {"prepare": prepare, "check_athena": check_athena, "databricks": databricks_run}[
-            args.action
-        ](args.day, args.digest)
+        {"prepare": prepare, "check_athena": check_athena}[args.action](args.day, args.digest)

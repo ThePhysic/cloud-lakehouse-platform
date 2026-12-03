@@ -18,6 +18,14 @@ run "read_only_default_footprint" {
     condition     = aws_glue_job.prepare.timeout == 20 && aws_glue_job.prepare.number_of_workers == 2
     error_message = "Unexpected Glue resource bounds."
   }
+  assert {
+    condition = toset(flatten([
+      for rule in aws_s3_bucket_lifecycle_configuration.lake.rule : [
+        for match in rule.filter : match.prefix if length(rule.expiration) > 0
+      ]
+    ])) == toset(["raw/", "deliveries/", "receipts/", "prepared/", "quarantine/", "exports/", "athena/"])
+    error_message = "Only data prefixes may expire. Provisioned deployment scripts must remain readable."
+  }
 }
 
 run "private_warehouse" {

@@ -14,7 +14,7 @@ Run the quickstart in the repository README. A successful dbt process produces a
 
 ### Run Airflow locally
 
-The daily DAG resolves and validates one sealed interval, passes its digest through XCom, then builds, reconciles and publishes. The duration of the business interval is independent of the task retry time. For the March 31 fixture, `airflow dags test` uses the April 1 boundary. A missing delivery fails the verification task. When two corrected deliveries exist for the same interval, supply the intended digest as the DAG's `delivery` parameter.
+The daily DAG resolves and validates one sealed interval, passes its digest through XCom, then builds, reconciles and publishes. The source controls for a daily close cover the final UTC microsecond of the day. Earlier fixtures stamped at `23:59:59Z` attest to that earlier instant. To publish a new daily close from a legacy fixture, regenerate its controls from the authoritative source and seal a new delivery. Keep the old sealed delivery with its historical release. For the March 31 fixture, `airflow dags test` uses the April 1 boundary. A missing delivery fails the verification task. When two corrected deliveries exist for the same interval, supply the intended digest as the DAG's `delivery` parameter.
 
 Build `docker build -f orchestration/Dockerfile -t p7-airflow:local .`. From a POSIX shell in the repository root, use the quickstart's generated data directory in a disposable Linux container:
 

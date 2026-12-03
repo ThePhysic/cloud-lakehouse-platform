@@ -23,7 +23,10 @@ def seal(events, oracle, root, day):
         candidate.mkdir()
         shutil.copyfile(events, candidate / "events.jsonl")
         shutil.copyfile(oracle, candidate / "oracle.json")
-        if json.loads((candidate / "oracle.json").read_text())["as_of"] != f"{day}T23:59:59Z":
+        if (
+            json.loads((candidate / "oracle.json").read_text())["as_of"]
+            != f"{day}T23:59:59.999999Z"
+        ):
             raise ValueError("Source control cutoff differs from delivery day")
         manifest = {name: sha256(candidate / name) for name in ("events.jsonl", "oracle.json")}
         contents = json.dumps(manifest, sort_keys=True).encode()

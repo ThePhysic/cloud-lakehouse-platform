@@ -10,7 +10,7 @@ def test_sealed_delivery_pins_input_across_retries(tmp_path):
     events = tmp_path / "changes"
     controls = tmp_path / "controls"
     events.write_text("{}\n")
-    controls.write_text(json.dumps({"as_of": "2025-03-31T23:59:59Z"}))
+    controls.write_text(json.dumps({"as_of": "2025-03-31T23:59:59.999999Z"}))
     day = date(2025, 3, 31)
     first = seal(events, controls, tmp_path, day)
     assert resolve(tmp_path, day, "") == first

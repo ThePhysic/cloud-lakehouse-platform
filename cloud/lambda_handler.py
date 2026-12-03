@@ -12,8 +12,10 @@ except ModuleNotFoundError:  # Terraform packages the two modules at the Lambda 
 
 
 def handler(event, context):
-    s3 = boto3.client("s3")
     bucket = os.environ["P7_BUCKET"]
+    if event.get("Event") == "s3:TestEvent" and event.get("Bucket") == bucket:
+        return {"receipts": []}
+    s3 = boto3.client("s3")
     receipts = []
     for record in event["Records"]:
         if record["s3"]["bucket"]["name"] != bucket:

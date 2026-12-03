@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6, < 2.0"
+  required_version = ">= 1.7, < 2.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -92,12 +92,20 @@ resource "aws_s3_bucket_policy" "lake" {
 }
 resource "aws_s3_bucket_lifecycle_configuration" "lake" {
   bucket = aws_s3_bucket.lake.id
+  dynamic "rule" {
+    for_each = toset(["raw", "deliveries", "receipts", "prepared", "quarantine", "exports", "athena"])
+    content {
+      id     = "temporary-${rule.value}"
+      status = "Enabled"
+      filter { prefix = "${rule.value}/" }
+      expiration { days = 30 }
+      noncurrent_version_expiration { noncurrent_days = 7 }
+    }
+  }
   rule {
-    id     = "temporary-demo-retention"
+    id     = "incomplete-uploads"
     status = "Enabled"
     filter {}
-    expiration { days = 30 }
-    noncurrent_version_expiration { noncurrent_days = 7 }
     abort_incomplete_multipart_upload { days_after_initiation = 1 }
   }
   depends_on = [aws_s3_bucket_versioning.lake]
