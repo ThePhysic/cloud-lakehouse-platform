@@ -3,26 +3,92 @@
 import argparse
 import json
 import secrets
+import socket
 import sys
+import time
+from contextlib import closing, contextmanager
 from datetime import date
+from http.server import ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 
-from fastapi.testclient import TestClient
+import httpx
+import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from api.app import create_app
+from ingestion.batch import ingest_api, ingest_file, open_landing
 from ml.train import train
 from orchestration.interval import seal, validate
-from sources.generate import generate
+from sources.api import handler
+from sources.generate import generate, write_lines
 from warehouse.run import publish
+
+
+@contextmanager
+def serve(app):
+    """Bind an ephemeral loopback port and exercise the same HTTP server as the runbook."""
+    server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 15
+            while not server.started:
+                if not thread.is_alive() or time.monotonic() >= deadline:
+                    raise RuntimeError("Local analytical API failed readiness")
+                time.sleep(0.025)
+            with httpx.Client(
+                base_url=f"http://127.0.0.1:{listener.getsockname()[1]}", trust_env=False
+            ) as client:
+                yield client
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+            if thread.is_alive():
+                raise RuntimeError("Local analytical API did not stop")
 
 
 def run(root, seed, scale):
     day = date(2025, 3, 31)
     source = root / "source"
     generate(source, seed, scale)
-    delivery = seal(source / "events.jsonl", source / "oracle.json", root, day)
+    metadata = json.loads((source / "manifest.json").read_text())
+    token = secrets.token_urlsafe(32)
+    landed = root / "landed.jsonl"
+    with closing(open_landing(root / "landing.sqlite")) as db:
+        ingest_file(db, "snapshot", source / "snapshot.jsonl", metadata["snapshot"]["sha256"])
+        with ThreadingHTTPServer(
+            ("127.0.0.1", 0), handler(source / "changes.jsonl", token)
+        ) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                pages = ingest_api(
+                    db,
+                    "operational_changes",
+                    f"http://127.0.0.1:{server.server_port}/v1/events",
+                    token,
+                )
+            finally:
+                server.shutdown()
+                thread.join()
+        quarantined = db.execute("select count(*) from quarantine").fetchone()[0]
+        if quarantined:
+            raise ValueError(
+                f"{quarantined} quarantined rows require investigation before this demonstration can publish"
+            )
+        write_lines(
+            landed,
+            (
+                json.loads(row[0])
+                for row in db.execute("select document from events order by rowid")
+            ),
+        )
+    delivery = seal(landed, source / "oracle.json", root, day)
     files = validate(root, day, delivery)
     state = root / "warehouse" / day.isoformat()
     release = publish(files / "events.jsonl", state, day, files / "oracle.json")
@@ -35,7 +101,7 @@ def run(root, seed, scale):
             raise RuntimeError(f"{route} returned {res.status_code}, expected {status}")
         return res.json()
 
-    with TestClient(app) as client:
+    with serve(app) as client:
         shipments = query(client, "/v1/operations/delivery-performance", "analyst")["rows"][0]
         query(client, "/v1/finance/receivables", "analyst", 403)
         receivable = query(client, "/v1/finance/receivables?limit=1", "finance")["rows"][0]
@@ -52,6 +118,7 @@ def run(root, seed, scale):
         seed=seed,
         scale=scale,
         delivery=delivery,
+        api_pages=pages,
         release_id=release["release_id"],
         shipments=shipments,
         receivable=receivable,

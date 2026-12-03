@@ -110,10 +110,14 @@ def create_app(state: Path, credentials: dict[str, str], freshness_hours: int = 
             401, "Valid bearer token required", headers={"WWW-Authenticate": "Bearer"}
         )
 
-    def read(name, grant, limit, offset, **filters):
+    def read(name, grant, limit, offset, expected_release=None, **filters):
         if grant not in ACCESS[name]:
             raise HTTPException(403, "Role lacks access to this product")
         release = Release.current(state)
+        if expected_release is not None and expected_release != release.manifest["release_id"]:
+            raise HTTPException(
+                409, "Publication changed. Restart pagination at the current release."
+            )
         try:
             rows, next_offset = release.page(
                 name, offset, limit, {k: v for k, v in filters.items() if v is not None}
@@ -143,33 +147,42 @@ def create_app(state: Path, credentials: dict[str, str], freshness_hours: int = 
         limit: Limit = 50,
         offset: Offset = 0,
         customer_id: str | None = None,
+        release_id: str | None = None,
         grant: str = Depends(role),
     ):
-        return read("receivables", grant, limit, offset, customer_id=customer_id)
+        return read("receivables", grant, limit, offset, release_id, customer_id=customer_id)
 
     @app.get("/v1/finance/receivables/{invoice_id}/lineage", response_model=Page[Contribution])
     def lineage(
-        invoice_id: str, limit: Limit = 100, offset: Offset = 0, grant: str = Depends(role)
+        invoice_id: str,
+        limit: Limit = 100,
+        offset: Offset = 0,
+        release_id: str | None = None,
+        grant: str = Depends(role),
     ):
-        return read("receivable_lineage", grant, limit, offset, invoice_id=invoice_id)
+        return read("receivable_lineage", grant, limit, offset, release_id, invoice_id=invoice_id)
 
     @app.get("/v1/memberships/monthly", response_model=Page[MembershipMonth])
     def memberships(
         limit: Limit = 50,
         offset: Offset = 0,
         location_id: str | None = None,
+        release_id: str | None = None,
         grant: str = Depends(role),
     ):
-        return read("membership_monthly", grant, limit, offset, location_id=location_id)
+        return read("membership_monthly", grant, limit, offset, release_id, location_id=location_id)
 
     @app.get("/v1/locations/utilization", response_model=Page[LocationDay])
     def locations(
         limit: Limit = 50,
         offset: Offset = 0,
         location_id: str | None = None,
+        release_id: str | None = None,
         grant: str = Depends(role),
     ):
-        return read("location_utilization", grant, limit, offset, location_id=location_id)
+        return read(
+            "location_utilization", grant, limit, offset, release_id, location_id=location_id
+        )
 
     @app.get("/v1/data-products")
     def catalogue(grant: str = Depends(role)):

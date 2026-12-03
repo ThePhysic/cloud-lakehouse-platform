@@ -1,0 +1,76 @@
+name: Verify P7
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p7-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data-products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt -r warehouse/requirements.txt -r ingestion/requirements.txt ruff
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: ruff format --check api ml cloud orchestration scripts/demo.py tests/cloud tests/ml tests/orchestration tests/serving benchmarks/layout.py
+      - run: python -m pytest -q tests/cloud tests/ml tests/orchestration tests/serving tests/sources tests/warehouse
+      - run: python scripts/demo.py --work .p7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-demo-${{ github.sha }}
+          path: .p7/demo.json
+          include-hidden-files: true
+
+  lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SPARK_LOCAL_IP: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r lakehouse/requirements.txt
+      - run: python -m pytest -q tests/lakehouse tests/cloud/test_spark_export.py
+      - run: python databricks/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: databricks-deployment-${{ github.sha }}
+          path: databricks/dist/*.whl
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+      - working-directory: infrastructure/terraform
+        run: |
+          terraform fmt -check
+          terraform init -input=false -backend=false
+          terraform validate
+          terraform test
+      - run: docker build --file orchestration/Dockerfile --tag p7-airflow:${{ github.sha }} .
+      - run: docker build --file ingestion/Dockerfile.connect --tag p7-connect:${{ github.sha }} .
+

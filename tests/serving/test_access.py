@@ -33,6 +33,15 @@ def test_pin_checksum_and_pagination(tmp_path):
     (path / "manifest.json").write_text(json.dumps(manifest))
     (tmp_path / "current.json").write_text('{"release_id":"fixture"}')
     pinned = Release.current(tmp_path)
+    token = "f" * 32
+    client = TestClient(create_app(tmp_path, {token: "finance"}))
+    assert (
+        client.get(
+            "/v1/finance/receivables?offset=2&release_id=previous",
+            headers={"Authorization": "Bearer " + token},
+        ).status_code
+        == 409
+    )
     rows, next_offset = pinned.page("receivables", 0, 2, {"currency": "USD"})
     assert [r["invoice_id"] for r in rows] == ["I1", "I2"] and next_offset == 2
     assert pinned.page("receivables", next_offset, 2, {})[1] is None
