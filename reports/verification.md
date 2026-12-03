@@ -1,6 +1,6 @@
 # Local validation and service evidence
 
-The March 2025 fixture uses seed 42 and 100 shipments. A file snapshot and 12 authenticated REST pages were landed, deduplicated and sealed. The warehouse exposed its validated release to a FastAPI service on a temporary loopback port. A finance token retrieved invoice I0 and six source contributions. The business analyst received HTTP 403 on the financial endpoint. The independently tracked feature dataset contained 47 labeled shipments. [Measured API responses and MLflow run](consumer-demo.json)
+The original March 2025 fixture uses seed 42 and 100 shipments. A file snapshot and 12 authenticated REST pages were landed, deduplicated and sealed. The warehouse exposed its validated release to a FastAPI service on a temporary loopback port. A finance token retrieved invoice I0 and six source contributions. The business analyst received HTTP 403 on the financial endpoint. The independently tracked feature dataset contained 47 labeled shipments. [Measured API responses and MLflow run](consumer-demo.json)
 
 | Check | Result and scope |
 |---|---|
@@ -13,3 +13,11 @@ The March 2025 fixture uses seed 42 and 100 shipments. A file snapshot and 12 au
 | MLflow | Chronological evaluation used 33 training rows and 12 held-out rows; two feature rows were excluded by the label-availability cutoff. The logistic model's Brier score was 0.3831 and the constant baseline's was 0.2553 (lower is better). Model provenance, reproducibility and point-in-time handling are the demonstrated capabilities. [Tracked model artifact](shipment-delay-model.json) · [Run and dataset identity](consumer-demo.json) |
 
 The AWS and Databricks deliverables are deployment configurations. Hosted execution evidence, managed IAM and Unity Catalog checks, Redshift performance, Power BI Service refresh, and actual cloud pricing remain open for a separately authorized run. All performance data in this repository describes a local workload. [Deployment and cost report](../docs/cloud.md)
+
+## Second audit
+
+Running `python scripts/demo.py --work .p7/recheck-83 --seed 83 --scale 79` produced 79 shipments, 72 completed deliveries and 31 on-time deliveries. The finance API returned six contributing rows for invoice I0. MLflow recorded 29 training examples and 10 held-out examples. The daily Airflow DAG imported without errors and published the sealed March interval in its Linux container. A separate SeaweedFS run using the same source verified 1,410 JSONL records and produced three objects after replay. With `--seed 29 --scale 1` in a fresh directory, the single invoice reconciled and the training step reported insufficient data.
+
+The serving tests change the tail of a release CSV after a successful read and request only its first row. The response is HTTP 503. A separate test modifies the product manifest and verifies rejection before serving. Both the API and ML training read through the checksum-verifying reader. [Serving tests](../tests/serving/test_access.py)
+
+The managed configuration tests exercise the S3 notification setup message, rejection of a noncanonical delivery date, Databricks job reattachment after a timeout, and retry after a terminal failure. Terraform mock plans verify which S3 prefixes expire while retaining the scripts used by deployed jobs. [Delivery tests](../tests/cloud/test_delivery.py) · [Terraform assertions](../infrastructure/terraform/local.tftest.hcl)

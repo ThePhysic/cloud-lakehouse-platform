@@ -33,14 +33,14 @@ def test_pin_checksum_and_pagination(tmp_path):
             }
         },
     }
-    key = hashlib.sha256(canonical(manifest).encode()).hexdigest()
-    manifest.update(release_id=key, published_at="2025-04-01T00:00:00Z")
-    path = tmp_path / "releases" / key
+    release_id = hashlib.sha256(canonical(manifest).encode()).hexdigest()
+    manifest.update(release_id=release_id, published_at="2025-04-01T00:00:00Z")
+    path = tmp_path / "releases" / release_id
     path.mkdir(parents=True)
     file = path / "receivables.csv"
     file.write_bytes(raw)
     (path / "manifest.json").write_text(json.dumps(manifest))
-    (tmp_path / "current.json").write_text(json.dumps({"release_id": key}))
+    (tmp_path / "current.json").write_text(json.dumps({"release_id": release_id}))
     pinned = Release.current(tmp_path)
     token = "f" * 32
     client = TestClient(create_app(tmp_path, {token: "finance"}))

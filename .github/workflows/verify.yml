@@ -92,4 +92,11 @@ jobs:
           terraform validate
           terraform test
       - run: docker build --file orchestration/Dockerfile --tag p7-airflow:${{ github.sha }} .
+      - name: Validate both packaged Airflow DAGs
+        run: |
+          docker run --rm --entrypoint python p7-airflow:${{ github.sha }} -c '
+          from airflow.models import DagBag
+          bag = DagBag("/opt/airflow/dags", include_examples=False)
+          assert not bag.import_errors, bag.import_errors
+          assert set(bag.dags) == {"p7_daily_publication", "p7_managed_validation"}, set(bag.dags)'
 
