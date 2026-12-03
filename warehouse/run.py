@@ -25,6 +25,7 @@ from warehouse.common import (
     canonical,
     check_controls,
     dates,
+    migrate_utc_payloads,
     run_dbt,
     sha_file,
     transform_digest,
@@ -58,6 +59,7 @@ def stage(con, path, staged, as_of):
         f"create table if not exists p7_landing.events ({EVENT_DDL}, batch_no bigint not null)"
     )
     con.execute("create table if not exists p7_landing.calendar (day date, is_month_end boolean)")
+    migrate_utc_payloads(con, "?")
     with (
         path.open(encoding="utf-8-sig") as source,
         staged.open("w", encoding="utf-8", newline="\n") as dest,
@@ -115,7 +117,7 @@ def source_digest(con, as_of):
     return digest.hexdigest()
 
 
-def export(con, state, as_of, control_file_digest, control_content_digest, directory):
+def export(con, state, as_of, control_file_digest, control_content_digest, transform_id, directory):
     products = {}
     for product, sort in PRODUCTS.items():
         cur = con.execute(f"select * from p7_work.{product} order by {sort}")
@@ -133,7 +135,7 @@ def export(con, state, as_of, control_file_digest, control_content_digest, direc
         "input_digest": source_digest(con, as_of),
         "control_digest": control_file_digest,
         "control_content_digest": control_content_digest,
-        "transform_digest": transform_digest(),
+        "transform_digest": transform_id,
         "products": products,
         "quality_status": "passed",
     }
@@ -182,6 +184,7 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
         }
         write_json(record_path, record)
         try:
+            transform_id = transform_digest()
             control_bytes = controls_file.read_bytes()
             controls = json.loads(control_bytes)
             control_file_digest = hashlib.sha256(control_bytes).hexdigest()
@@ -194,6 +197,8 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
                 run_dbt("local", as_of, logs, db=db, full_refresh=full_refresh)
                 with duckdb.connect(str(db), read_only=True) as con:
                     check_controls(con, controls, as_of)
+                    if transform_digest() != transform_id:
+                        raise RuntimeError("warehouse transform files changed during the build")
                     release_temp = temp / "release"
                     release_temp.mkdir()
                     result = export(
@@ -202,6 +207,7 @@ def publish(input_path, state, as_of, oracle=None, full_refresh=False):
                         as_of,
                         control_file_digest,
                         control_digest(controls),
+                        transform_id,
                         release_temp,
                     )
             record.update(

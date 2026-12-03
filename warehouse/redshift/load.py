@@ -14,7 +14,17 @@ from pathlib import Path
 import redshift_connector
 
 from contracts.events import validate
-from warehouse.common import COLUMNS, EVENT_DDL, PRODUCTS, check_controls, dates, run_dbt, utc_now
+from warehouse.common import (
+    COLUMNS,
+    EVENT_DDL,
+    PRODUCTS,
+    canonical,
+    check_controls,
+    dates,
+    migrate_utc_payloads,
+    run_dbt,
+    utc_now,
+)
 
 
 def connect():
@@ -44,6 +54,7 @@ def stage(conn, manifest, batch_id, as_of):
     cur.execute(
         "create table if not exists p7_landing.batches (batch_id varchar(256),manifest_uri varchar(2048))"
     )
+    migrate_utc_payloads(cur, "%s")
     cur.execute(f"create temp table incoming ({EVENT_DDL})")
     # Restricted syntax and an operator-provided COPY role keep SQL literals bounded.
     if not re.fullmatch(r"s3://[a-z0-9.-]+/[A-Za-z0-9/_.=+-]+", manifest):
@@ -54,13 +65,23 @@ def stage(conn, manifest, batch_id, as_of):
     cur.execute(f"copy incoming from '{manifest}' iam_role '{role}' format as parquet manifest")
     # Validate the managed ingress across the same business contracts as local batches.
     cur.execute("select * from incoming")
-    while records := cur.fetchmany(4096):
-        for values in records:
-            row = dict(zip(COLUMNS, values))
-            for name in ("event_time", "ingested_at"):
-                row[name] = row[name].isoformat() + "Z"
-            row["payload"] = json.loads(row.pop("payload_json"))
-            validate(row)
+    with conn.cursor() as edits:
+        while records := cur.fetchmany(4096):
+            updates = []
+            for values in records:
+                row = dict(zip(COLUMNS, values))
+                for name in ("event_time", "ingested_at"):
+                    row[name] = row[name].isoformat() + "Z"
+                original = row.pop("payload_json")
+                row["payload"] = json.loads(original)
+                normalized = canonical(validate(row)["payload"])
+                if original != normalized:
+                    updates.append((normalized, row["event_id"], original))
+            if updates:
+                edits.executemany(
+                    "update incoming set payload_json=%s where event_id=%s and payload_json=%s",
+                    updates,
+                )
     cur.execute("create temp table distinct_events as select distinct * from incoming")
     fields = ",".join(COLUMNS)
     cur.execute(f"""create temp table overlapping as

@@ -1,5 +1,17 @@
 # Warehouse, reconciliation and Power BI
 
+## December 2 verification
+
+At warehouse revision `36c6d1a`, the seed-42 run with 100 shipments processed the January snapshot, blocked an unreconciled March credit, accepted its tombstone and matched all 12 products against a clean reconstruction. Redelivering the combined history produced the same March release, `ba9a98ef3eaa8dd71ce8f0e6698bbd4a390135fe1e096304ed6e9e2ba2323f74`. The incremental correction, full reconstruction and replay took 42.765, 35.192 and 42.996 seconds respectively on Windows with an uncontrolled operating-system cache. These single-run times include dbt tests and materialization.
+
+Power BI Desktop 2.160.1151.0 refreshed that release. A DAX query against the running local model verified the release ID, 100 shipments, 100 invoices, $29,472.85 outstanding, $12,965 MRR, five sites and 450 operating site-days.
+
+A second warehouse release built from the same input file as the Kafka and Delta workload passed the comparison with the new provenance checks. Warehouse `7034abe3388972e40e7cb1637e4cb8d5a4c3267f95c49ca4c7c48808b0137635` and Spark `4bb7b9077eed4130bdf4c30f76224da4` matched on the shipment aggregate and all 100 invoice balances at `2025-03-31T23:59:59.999999Z`. The shared source control digest was `d269791490af185418b51638e14ef25bf214e214fab23c953f5e5884f0427eaa`.
+
+The warehouse then upgraded this existing landing database for canonical UTC timestamp spellings. Its new release, `bcb0446de149934d41a5a800a0fb0a3a2d0352f32123a19608bf8457084103a7`, passed the same comparison against the retained Spark export. A separate regression replayed an invoice carrying a previous UTC spelling, verified one logical event and matched the source digest of a fresh load.
+
+## Earlier measurements
+
 The following historical measurements and Desktop captures precede whole-day UTC controls, effective-dated site capacity and first-site acquisition attribution. A seeded history with 100 shipments and 100 memberships produced 100 invoice balances, 268 billing rows and 713 visits for the March 31, 2025 cutoff. The warehouse ran dbt 1.12.8 with dbt-duckdb 1.11.1 and DuckDB 1.4.2 on Windows. The same project passed `dbt parse --target managed` with dbt-redshift 1.11.2. The Redshift bulk loader and layout benchmark require an authorized deployment for execution evidence.
 
 | Check | Observed result |

@@ -11,6 +11,8 @@ import sys
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from contracts import controls, events
+
 DBT_PROJECT = Path(__file__).resolve().parent / "dbt"
 # Public query order is also the deterministic release checksum order.
 PRODUCTS = {
@@ -68,6 +70,47 @@ def canonical(value):
     )
 
 
+def migrate_utc_payloads(cursor, parameter):
+    """Upgrade historical landing JSON once, inside the writer's staging transaction."""
+    cursor.execute("create table if not exists p7_landing.migrations (name varchar(128))")
+    cursor.execute("select 1 from p7_landing.migrations where name='canonical_utc_payloads'")
+    if cursor.fetchone():
+        return
+    previous_id = None
+    while True:
+        query = "select event_id,entity_type,payload_json from p7_landing.events"
+        if previous_id is not None:
+            cursor.execute(
+                query + f" where event_id > {parameter} order by event_id limit 2048",
+                (previous_id,),
+            )
+        else:
+            cursor.execute(query + " order by event_id limit 2048")
+        rows = cursor.fetchall()
+        if not rows:
+            break
+        updates = []
+        for event_id, kind, stored in rows:
+            payload = json.loads(stored)
+            for key, datatype in events.FIELDS[kind].items():
+                if datatype.startswith("time") and payload.get(key) is not None:
+                    # Earlier producers accepted additional ISO spellings for the same UTC instant.
+                    parsed = datetime.fromisoformat(payload[key])
+                    if parsed.utcoffset() != timedelta(0):
+                        raise ValueError("legacy payload timestamp must be UTC")
+                    payload[key] = parsed.isoformat().replace("+00:00", "Z")
+            normalized = canonical(payload)
+            if normalized != stored:
+                updates.append((normalized, event_id))
+        if updates:
+            cursor.executemany(
+                f"update p7_landing.events set payload_json={parameter} where event_id={parameter}",
+                updates,
+            )
+        previous_id = rows[-1][0]
+    cursor.execute("insert into p7_landing.migrations values ('canonical_utc_payloads')")
+
+
 def sha_file(path):
     with Path(path).open("rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()
@@ -75,10 +118,16 @@ def sha_file(path):
 
 def transform_digest():
     digest = hashlib.sha256()
-    files = [DBT_PROJECT / "dbt_project.yml", Path(__file__), Path(__file__).with_name("run.py")]
+    files = [
+        DBT_PROJECT / "dbt_project.yml",
+        Path(__file__),
+        Path(__file__).with_name("run.py"),
+        Path(events.__file__),
+        Path(controls.__file__),
+    ]
     for directory in ("models", "macros", "tests"):
         files.extend(path for path in (DBT_PROJECT / directory).rglob("*") if path.is_file())
-    base = DBT_PROJECT.parent
+    base = DBT_PROJECT.parent.parent
     for path in sorted(files):
         digest.update((path.relative_to(base).as_posix() + "\n").encode())
         digest.update(path.read_text(encoding="utf-8").encode())

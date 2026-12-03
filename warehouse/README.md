@@ -45,6 +45,8 @@ The last successful local release lives at `STATE/releases/<release_id>/`. Reade
 
 Facts and dimensions use entity type and business identifier to resolve relationships. If multiple authoritative systems claim the same business key, publication stops until the identifiers or source mapping are resolved.
 
+On the first staging transaction after a UTC-format upgrade, the writer scans existing landing records by event ID and normalizes timestamp spellings in their JSON payloads. This preserves business instants and event IDs when replaying equivalent historical observations. Original source files and previously published releases retain their recorded bytes.
+
 1. Inspect `STATE/attempts/*.json` for the affected interval. Failed source controls identify record IDs, expected and observed amounts. Failed dbt builds write `STATE/logs/<attempt>/build.log`, `target/run_results.json` and `target/manifest.json`. A process interrupted before writing its final status leaves a running attempt with an old start time.
 2. Use `p7_work.reconciliation` for failed allocations, then `p7_landing.events` for original record IDs, revisions and timestamps. `p7_work` contains candidate state. Business users consume only published products.
 3. Correct a source fact with a newer entity version or a tombstone. Rerun with the same independent controls or an updated authoritative control for a real source correction. An interrupted build can use the same batch and cutoff. Check that published sums, source differences and temporal joins pass and that the expected current release is visible.

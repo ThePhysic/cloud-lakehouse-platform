@@ -160,6 +160,17 @@ def test_conflicting_versions_do_not_advance_landing(tmp_path):
         assert con.execute("select count(*) from p7_landing.events").fetchone() == before
 
 
+def test_changed_transform_cannot_publish_under_a_different_revision(tmp_path, monkeypatch):
+    source, state = tmp_path / "source", tmp_path / "state"
+    generate(source, scale=2)
+    monkeypatch.setattr(run, "transform_digest", iter(["before", "after"]).__next__)
+    monkeypatch.setattr(run, "run_dbt", lambda *args, **kwargs: None)
+    monkeypatch.setattr(run, "check_controls", lambda *args: None)
+    with pytest.raises(RuntimeError, match="transform files changed"):
+        run.publish(source / "events.jsonl", state, "2025-03-31")
+    assert not (state / "current.json").exists()
+
+
 def test_last_fractional_second_belongs_to_its_utc_day(tmp_path):
     source = tmp_path / "seed"
     generate(source, seed=42, scale=4)
@@ -172,6 +183,32 @@ def test_last_fractional_second_belongs_to_its_utc_day(tmp_path):
         stage(con, rows, tmp_path / "normalized.jsonl", date(2025, 3, 31))
         assert source_digest(con, date(2025, 3, 30)) != source_digest(con, date(2025, 3, 31))
         assert source_digest(con, date(2025, 3, 31)) == source_digest(con, date(2025, 4, 1))
+
+
+def test_existing_landing_normalizes_utc_before_comparing_replayed_versions(tmp_path):
+    source = tmp_path / "source"
+    generate(source, seed=42, scale=4)
+    row = next(
+        json.loads(line)
+        for line in (source / "events.jsonl").read_text().splitlines()
+        if '"entity_type":"invoice"' in line
+    )
+    batch = tmp_path / "batch.jsonl"
+    batch.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    database = str(tmp_path / "warehouse.db")
+    cutoff = date(2025, 3, 31)
+    with duckdb.connect(database) as con:
+        stage(con, batch, tmp_path / "normalized", cutoff)
+        expected = source_digest(con, cutoff)
+        legacy = dict(row["payload"])
+        legacy["issued_at"] = legacy["issued_at"].replace("Z", ".000+0000")
+        con.execute("update p7_landing.events set payload_json=?", [json.dumps(legacy)])
+        con.execute("drop table p7_landing.migrations")
+    with duckdb.connect(database) as con:
+        stage(con, batch, tmp_path / "normalized", cutoff)
+        assert con.execute("select count(*) from p7_landing.events").fetchone() == (1,)
+        assert source_digest(con, cutoff) == expected
+        assert con.execute("select count(*) from p7_landing.migrations").fetchone() == (1,)
 
 
 def test_parity_detects_duplicate_or_missing_grain(tmp_path):
