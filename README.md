@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt -r warehouse/requirements.txt
 python scripts/demo.py --work .p7/demo
 ```
 
-This command generates the January snapshot and subsequent changes, ingests the snapshot file and an authenticated paginated API, seals the delivery, runs dbt models and financial tests in DuckDB, queries the role-protected FastAPI application, and trains a shipment-delay classifier on the published features. Inspect `.p7/demo/demo.json` for a source-traceable invoice and an MLflow run ID. Repeating the same seed in the same directory exercises the ingestion checkpoint. Use a separate work directory for a different synthetic organization.
+This command generates the January snapshot and subsequent changes, ingests the snapshot file and an authenticated paginated API, seals the delivery, runs dbt models and financial tests in DuckDB, queries the role-protected FastAPI application, and trains a shipment-delay classifier on the published features. Inspect `.p7/demo/demo.json` for a source-traceable invoice and an MLflow run ID. Small samples can publish valid products with an `insufficient_data` result for the model. Repeating the same seed and scale in the same directory exercises the ingestion checkpoint. Choose a separate work directory when changing either parameter.
 
 For the live PostgreSQL-to-Kafka source, Spark/Delta workload, and native Power BI model, use the component instructions below. The Spark runtime requires Java and Maven artifacts. CDC and Airflow run in Linux containers. Power BI Desktop runs on Windows.
 

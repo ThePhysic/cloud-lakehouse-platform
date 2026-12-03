@@ -18,7 +18,7 @@ Set `P7_WAREHOUSE_STATE` to the absolute path of the desired warehouse state dir
 python -m uvicorn api.app:from_environment --factory --host 127.0.0.1 --port 8787
 ```
 
-Use the interactive OpenAPI documentation at `/docs` with a bearer token. Analysts can read delivery performance, membership movement and location utilization. A finance role can read invoice balances and their contributing source IDs. An operator can inspect the latest attempt, source cutoff and age of the last published release. Requests have bounded pages and a wall-clock scan budget. The serving account needs read-only access to publications and attempt metadata.
+Use the interactive OpenAPI documentation at `/docs` with a bearer token. Analysts can read delivery performance, membership movement and location utilization. A finance role can read invoice balances and their contributing source IDs. An operator can inspect the latest attempt, source cutoff and age of the last published release. A failed first publication returns HTTP 503 with its failure classification on the operator endpoint. Each product read verifies the manifest identity and the entire CSV checksum before releasing the requested page. The scan budget includes checksum verification. The serving account needs read-only access to publications and attempt metadata.
 
 For a balance drill-through, select an invoice from `/v1/finance/receivables`, then request `/v1/finance/receivables/{invoice_id}/lineage`. The source event IDs join back to the canonical envelope and its raw landing record. The governed API exposes identifiers and versions. Raw payload inspection requires separate source access. The demo exercises an allowed finance read and a denied analyst read against the same release.
 

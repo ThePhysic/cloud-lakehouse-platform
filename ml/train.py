@@ -19,6 +19,10 @@ from sklearn.metrics import accuracy_score, brier_score_loss
 from api.releases import Release
 
 
+class InsufficientTrainingData(ValueError):
+    """The governed product cannot support this chronological evaluation."""
+
+
 def instant(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -37,11 +41,12 @@ def features(row):
 
 def train(state: Path, tracking_uri: str):
     release = Release.current(state)
-    release.verify("shipment_features")
-    with release.product("shipment_features").open(encoding="utf-8-sig", newline="") as source:
+    with release.verified_csv("shipment_features") as source:
         rows = sorted(csv.DictReader(source), key=lambda r: instant(r["prediction_at"]))
     if len(rows) < 8:
-        raise ValueError("Generate more completed shipments with a known dispatch")
+        raise InsufficientTrainingData(
+            "At least eight completed shipments with a known dispatch are required"
+        )
     split = instant(rows[int(len(rows) * 0.75)]["prediction_at"])
     training = [
         r
@@ -51,7 +56,9 @@ def train(state: Path, tracking_uri: str):
     testing = [r for r in rows if instant(r["prediction_at"]) >= split]
     labels = [int(r["delayed"]) for r in training]
     if set(labels) != {0, 1} or not testing:
-        raise ValueError("Time split needs both training labels and at least one evaluation record")
+        raise InsufficientTrainingData(
+            "Time split needs both training labels and at least one evaluation record"
+        )
     vectorizer = DictVectorizer()
     x_train = vectorizer.fit_transform(features(r) for r in training)
     x_test = vectorizer.transform(features(r) for r in testing)

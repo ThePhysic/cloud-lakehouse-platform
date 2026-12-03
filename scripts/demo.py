@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from api.app import create_app
 from ingestion.batch import ingest_api, ingest_file, open_landing
-from ml.train import train
+from ml.train import InsufficientTrainingData, train
 from orchestration.interval import seal, validate
 from sources.api import handler
 from sources.generate import generate, write_lines
@@ -55,6 +55,10 @@ def serve(app):
 def run(root, seed, scale):
     day = date(2025, 3, 31)
     source = root / "source"
+    if (source / "oracle.json").exists():
+        previous = json.loads((source / "oracle.json").read_text(encoding="utf-8"))
+        if (previous["seed"], previous["scale"]) != (seed, scale):
+            raise ValueError("Choose a separate work directory for a different seed or scale")
     generate(source, seed, scale)
     metadata = json.loads((source / "manifest.json").read_text())
     token = secrets.token_urlsafe(32)
@@ -113,7 +117,10 @@ def run(root, seed, scale):
         query(client, "/v1/memberships/monthly?limit=3", "analyst")
         query(client, "/v1/locations/utilization?limit=3", "analyst")
         quality = query(client, "/v1/operations/health", "operator")
-    ml = train(state, (root / "mlruns").resolve().as_uri())
+    try:
+        ml = {"status": "trained", **train(state, (root / "mlruns").resolve().as_uri())}
+    except InsufficientTrainingData as exc:
+        ml = {"status": "insufficient_data", "reason": str(exc)}
     result = dict(
         seed=seed,
         scale=scale,

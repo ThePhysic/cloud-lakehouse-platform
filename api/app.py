@@ -13,7 +13,7 @@ from typing import Annotated, Generic, TypeVar
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from api.releases import Release, Unavailable
 
@@ -42,6 +42,16 @@ class Receivable(BaseModel):
     allocated_cents: int
     outstanding_cents: int
     age_bucket: str
+
+    @field_validator("issued_at", "due_at")
+    @classmethod
+    def utc_instant(cls, value: datetime) -> datetime:
+        # Warehouse TIMESTAMP columns store UTC without a serialized offset.
+        return (
+            value.replace(tzinfo=timezone.utc)
+            if value.tzinfo is None
+            else value.astimezone(timezone.utc)
+        )
 
 
 class Contribution(BaseModel):
@@ -200,28 +210,39 @@ def create_app(state: Path, credentials: dict[str, str], freshness_hours: int = 
     def health(grant: str = Depends(role)):
         if grant != "operator":
             raise HTTPException(403, "Operator role required")
-        manifest = Release.current(state).manifest
-        published = datetime.fromisoformat(manifest["published_at"].replace("Z", "+00:00"))
-        age = (datetime.now(timezone.utc) - published).total_seconds()
-        attempts = max(
-            (state / "attempts").glob("*.json"),
-            key=lambda path: path.stat().st_mtime_ns,
-            default=None,
-        )
         try:
+            attempts = max(
+                (state / "attempts").glob("*.json"),
+                key=lambda path: path.stat().st_mtime_ns,
+                default=None,
+            )
             latest = json.loads(attempts.read_text(encoding="utf-8")) if attempts else {}
+            if not isinstance(latest, dict):
+                raise ValueError("Expected an attempt record")
         except (OSError, ValueError) as exc:
             raise Unavailable("Attempt metadata unreadable") from exc
-        return {
-            "publication_age_seconds": round(age, 3),
-            "publication_stale": age > freshness_hours * 3600,
+        diagnostics = {
             "freshness_budget_hours": freshness_hours,
-            "business_as_of": manifest["as_of"],
-            "release_id": manifest["release_id"],
             "latest_attempt": latest.get("status"),
             "failure_classification": latest.get("classification")
             if latest.get("status") == "failed"
             else None,
+        }
+        try:
+            manifest = Release.current(state).manifest
+        except Unavailable:
+            return JSONResponse(
+                status_code=503, content={**diagnostics, "publication_status": "unavailable"}
+            )
+        published = datetime.fromisoformat(manifest["published_at"])
+        age = (datetime.now(timezone.utc) - published).total_seconds()
+        return {
+            **diagnostics,
+            "publication_status": "published",
+            "publication_age_seconds": round(age, 3),
+            "publication_stale": age > freshness_hours * 3600,
+            "business_as_of": manifest["as_of"],
+            "release_id": manifest["release_id"],
         }
 
     return app
