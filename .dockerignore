@@ -1,0 +1,15 @@
+.git
+**/.venv*
+**/__pycache__
+**/state
+**/logs
+**/.pytest_cache
+**/target
+**/.terraform
+.p7
+.runs
+**/*.env
+**/build
+**/artifacts
+reports
+benchmarks

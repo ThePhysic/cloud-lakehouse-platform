@@ -1,0 +1,7 @@
+fastapi==0.124.4
+uvicorn==0.38.0
+httpx==0.28.1
+pytest==8.4.2
+mlflow-skinny==2.22.2
+scikit-learn==1.7.2
+boto3==1.40.74

@@ -1,6 +1,10 @@
 .venv*/
 venv/
 .p7/
+.runs/
+/state/
+.bench/
+.airflow/
 .lab/
 work/
 *.py[cod]

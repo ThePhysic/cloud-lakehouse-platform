@@ -1,0 +1,21 @@
+include:
+  - compose.sources.yaml
+
+services:
+  airflow:
+    profiles: [workflows]
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+    volumes:
+      - ./.p7:/workspace/p7
+      - airflow-meta:/opt/airflow
+      - ./orchestration/dags:/opt/airflow/dags:ro
+    command: standalone
+    ports:
+      - "127.0.0.1:18080:8080"
+volumes:
+  airflow-meta:
