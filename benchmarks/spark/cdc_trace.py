@@ -50,6 +50,9 @@ def audit(spark, root, snapshot, progress):
         )
         .first()
     )
+    provenance = json.loads(sample.source_provenance or "{}")
+    if not {"topic", "partition", "offset", "lsn", "operation"} <= provenance.keys():
+        raise ValueError("Sample invoice lacks a traceable source change position")
     balances = (
         spark.read.format("delta")
         .load(root + "/gold/receivables")
@@ -87,6 +90,7 @@ def audit(spark, root, snapshot, progress):
         "landing_to_live_p95_ms": lag.p95,
         "sample_invoice": {
             **sample.asDict(),
+            "source_provenance": provenance,
             "currency": balance.currency,
             "outstanding_cents": int(balance.outstanding_cents),
         },

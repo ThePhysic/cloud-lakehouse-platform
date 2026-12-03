@@ -1,0 +1,32 @@
+{
+  "spark": "4.0.1",
+  "master": "local[2]",
+  "rows": 600000,
+  "input_partitions": 4,
+  "repetitions": 3,
+  "measurement": "collect() on filtered counts and cents, warm OS cache, no Spark caching, alternating order, file generation and schema construction excluded",
+  "results": {
+    "gzip_csv": {
+      "stored_bytes": 5430365,
+      "seconds": [
+        1.1768,
+        1.3965,
+        1.2324
+      ],
+      "plan": "AdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   ResultQueryStage 1\n   +- *(2) HashAggregate(keys=[event_day#160L], functions=[count(1), sum(cost_cents#162L)], output=[event_day#160L, shipments#165L, cost_cents#166L])\n      +- AQEShuffleRead coalesced\n         +- ShuffleQueryStage 0\n            +- Exchange hashpartitioning(event_day#160L, 200), ENSURE_REQUIREMENTS, [plan_id=428]\n               +- *(1) HashAggregate(keys=[event_day#160L], functions=[partial_count(1), partial_sum(cost_cents#162L)], output=[event_day#160L, count#176L, sum#177L])\n                  +- *(1) Filter (isnotnull(event_day#160L) AND (event_day#160L = 3))\n                     +- FileScan csv [event_day#160L,cost_cents#162L] Batched: false, DataFilters: [isnotnull(event_day#160L), (event_day#160L = 3)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmpn0uly8ro/csv], PartitionFilters: [], PushedFilters: [IsNotNull(event_day), EqualTo(event_day,3)], ReadSchema: struct<event_day:bigint,cost_cents:bigint>\n+- == Initial Plan ==\n   HashAggregate(keys=[event_day#160L], functions=[count(1), sum(cost_cents#162L)], output=[event_day#160L, shipments#165L, cost_cents#166L])\n   +- Exchange hashpartitioning(event_day#160L, 200), ENSURE_REQUIREMENTS, [plan_id=415]\n      +- HashAggregate(keys=[event_day#160L], functions=[partial_count(1), partial_sum(cost_cents#162L)], output=[event_day#160L, count#176L, sum#177L])\n         +- Filter (isnotnull(event_day#160L) AND (event_day#160L = 3))\n            +- FileScan csv [event_day#160L,cost_cents#162L] Batched: false, DataFilters: [isnotnull(event_day#160L), (event_day#160L = 3)], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmpn0uly8ro/csv], PartitionFilters: [], PushedFilters: [IsNotNull(event_day), EqualTo(event_day,3)], ReadSchema: struct<event_day:bigint,cost_cents:bigint>\n",
+      "sha256": "a04e0ba346467afbf9ea27192df3efe5940fcdf26283fe432ebc788b68d63380",
+      "median_seconds": 1.2324
+    },
+    "snappy_parquet": {
+      "stored_bytes": 6841249,
+      "seconds": [
+        3.3914,
+        0.5972,
+        0.5414
+      ],
+      "plan": "AdaptiveSparkPlan isFinalPlan=true\n+- == Final Plan ==\n   ResultQueryStage 1\n   +- *(2) HashAggregate(keys=[event_day#139L], functions=[count(1), sum(cost_cents#141L)], output=[event_day#139L, shipments#144L, cost_cents#145L])\n      +- AQEShuffleRead coalesced\n         +- ShuffleQueryStage 0\n            +- Exchange hashpartitioning(event_day#139L, 200), ENSURE_REQUIREMENTS, [plan_id=379]\n               +- *(1) HashAggregate(keys=[event_day#139L], functions=[partial_count(1), partial_sum(cost_cents#141L)], output=[event_day#139L, count#155L, sum#156L])\n                  +- *(1) Filter (isnotnull(event_day#139L) AND (event_day#139L = 3))\n                     +- *(1) ColumnarToRow\n                        +- FileScan parquet [event_day#139L,cost_cents#141L] Batched: true, DataFilters: [isnotnull(event_day#139L), (event_day#139L = 3)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmpn0uly8ro/parquet], PartitionFilters: [], PushedFilters: [IsNotNull(event_day), EqualTo(event_day,3)], ReadSchema: struct<event_day:bigint,cost_cents:bigint>\n+- == Initial Plan ==\n   HashAggregate(keys=[event_day#139L], functions=[count(1), sum(cost_cents#141L)], output=[event_day#139L, shipments#144L, cost_cents#145L])\n   +- Exchange hashpartitioning(event_day#139L, 200), ENSURE_REQUIREMENTS, [plan_id=361]\n      +- HashAggregate(keys=[event_day#139L], functions=[partial_count(1), partial_sum(cost_cents#141L)], output=[event_day#139L, count#155L, sum#156L])\n         +- Filter (isnotnull(event_day#139L) AND (event_day#139L = 3))\n            +- FileScan parquet [event_day#139L,cost_cents#141L] Batched: true, DataFilters: [isnotnull(event_day#139L), (event_day#139L = 3)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmpn0uly8ro/parquet], PartitionFilters: [], PushedFilters: [IsNotNull(event_day), EqualTo(event_day,3)], ReadSchema: struct<event_day:bigint,cost_cents:bigint>\n",
+      "sha256": "a04e0ba346467afbf9ea27192df3efe5940fcdf26283fe432ebc788b68d63380",
+      "median_seconds": 0.5972
+    }
+  }
+}

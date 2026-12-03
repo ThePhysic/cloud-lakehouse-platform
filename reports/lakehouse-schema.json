@@ -1,0 +1,31 @@
+{
+  "spark": "4.0.1",
+  "master": "local[2]",
+  "breaking_append_rejected": true,
+  "old_columns": [
+    "shipment_id",
+    "cost_cents"
+  ],
+  "new_columns": [
+    "shipment_id",
+    "cost_cents",
+    "service_level"
+  ],
+  "historical_rows": 1,
+  "v2_rows": 2,
+  "total_cost_cents": 5600,
+  "versions": [
+    {
+      "version": 0,
+      "operation": "WRITE"
+    },
+    {
+      "version": 1,
+      "operation": "ADD COLUMNS"
+    },
+    {
+      "version": 2,
+      "operation": "WRITE"
+    }
+  ]
+}

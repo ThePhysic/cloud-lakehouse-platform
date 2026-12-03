@@ -53,7 +53,7 @@ def test_live_shipment_dashboard(tmp_path):
                 stats = by_carrier(spark.read.format("delta").load(path)).collect()
                 if sum(r.shipments for r in stats) == len(shipments):
                     assert sum(r.completed for r in stats) == len(shipments)
-                    assert all(r.latest_update is not None for r in stats)
+                    assert all(r.latest_update.endswith("Z") for r in stats)
                     break
             sleep(2)
         else:

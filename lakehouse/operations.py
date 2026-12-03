@@ -33,8 +33,8 @@ def by_carrier(events):
         F.count("*").alias("shipments"),
         F.count_if(F.col("status") == "delivered").alias("completed"),
         F.count_if(F.col("delivered") <= F.col("promised")).alias("on_time"),
-        F.max("event_time").alias("latest_event"),
-        F.max("visible_at").alias("latest_update"),
+        F.date_format(F.max("event_time"), "yyyy-MM-dd'T'HH:mm:ss.SSSXXX").alias("latest_event"),
+        F.date_format(F.max("visible_at"), "yyyy-MM-dd'T'HH:mm:ss.SSSXXX").alias("latest_update"),
         F.expr("percentile_approx(processing_ms,0.95)").alias("processing_p95_ms"),
     )
 

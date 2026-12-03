@@ -44,7 +44,9 @@ Run one streaming driver per lake root. A separate finite process can use `--mod
 
 Both event occurrence and first source observation must be at or before the cutoff. Among eligible versions, the greatest entity version wins; a delete removes the entity. The reconciler checks source shipment, completion and on-time counts, total payment receipts and every invoice balance. Invoice balance equals issued amount plus signed adjustments minus allocated payments. Valid allocations match both sides in currency and account for each payment. Shipment timeliness uses actual delivery at or before the promise timestamp. Reconciliation uses the source contract's single USD currency.
 
-Read both Gold products for the same committed `release`. A crash between independent Delta writes may leave unreferenced files or rows; a rerun creates a new release after verification. The prior published release remains queryable. Records later than the watermark can be dropped from the operational feed; Bronze and Silver retain them for reconciliation. The `numRowsDroppedByWatermark` state statistic records the live exclusion.
+The fixture starts from a January 31 source snapshot. For an earlier historical report, extract the applicable earlier snapshot and changes and supply independent controls for that cutoff.
+
+Read both Gold products for the same committed `release`. A crash between independent Delta writes may leave unreferenced files or rows. A rerun creates a new release after verification. The prior published release remains queryable. Records beyond the watermark can be dropped from the operational feed. Bronze and Silver retain them for reconciliation. The `numRowsDroppedByWatermark` state statistic records the live exclusion.
 
 ## Operating the lakehouse
 
@@ -61,10 +63,14 @@ Read both Gold products for the same committed `release`. A crash between indepe
 
 ## Reproduce the experiments
 
+The independent demonstration ledger is a driver-readable JSON file containing every expected invoice balance. Choose fixture sizes that fit that ledger in driver memory. The 1.2 million-row Spark optimization benchmark generates its own partitioned shipment workload without constructing an invoice-control dictionary.
+
 ```sh
 python -m pytest -q tests/lakehouse
 python -m benchmarks.spark.shipments --output .runs/spark-benchmark.json
 python -m benchmarks.spark.compact --output .runs/compaction.json
+python -m benchmarks.spark.file_formats --output .runs/file-formats.json
+python -m benchmarks.spark.schema_evolution --output .runs/schema-evolution.json
 python -m benchmarks.spark.cdc_trace --lake .runs/kafka-lake --snapshot .runs/source/authoritative.jsonl \
   --progress .runs/kafka-progress.json --output .runs/kafka-audit.json
 ```

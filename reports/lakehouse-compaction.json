@@ -1,0 +1,18 @@
+{
+  "spark": "4.0.1",
+  "master": "local[2]",
+  "rows": 120000,
+  "before": {
+    "seconds": 2.6792,
+    "files": 24
+  },
+  "after": {
+    "seconds": 0.6547,
+    "files": 1
+  },
+  "version_after": 1,
+  "compaction_seconds": 2.9814,
+  "same_37_route_totals": true,
+  "precompaction_time_travel_verified": true,
+  "measurement": "one scan per version; warm cache differences preclude speedup inference"
+}

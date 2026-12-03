@@ -1,0 +1,3373 @@
+{
+  "spark": "4.0.1",
+  "master": "local[2]",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "processor": "",
+  "jvm": "21.0.13.1",
+  "logical_cpus_visible": 16,
+  "rows": 1200000,
+  "input_partitions": 8,
+  "shuffle_partitions": 12,
+  "file_format": "snappy Parquet",
+  "cache": "no Spark caching; one warm-up pair; OS cache warm; alternating order",
+  "measurement": "collect to driver, excluding fixture creation and post-run metric collection",
+  "repetitions": 3,
+  "experiments": {
+    "customer_join": {
+      "baseline": {
+        "runs": [
+          {
+            "seconds": 1.3865,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 85
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 3438
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 48
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 1920
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 15493584
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 3438
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 447
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 103808832
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 60
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 120
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 20
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 174063392
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 8378180
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 28800000
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 45722842
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 8378180
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 101449536
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 10622
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 24216
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2846477
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 10622
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          },
+          {
+            "seconds": 1.2631,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 48
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 3438
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 48
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 1920
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 31576209
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 3438
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 427
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 103808832
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 60
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 120
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 19
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 174063392
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 8378180
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 28800000
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 43433663
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 8378180
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 101449536
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 10622
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 24216
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 5253754
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 10622
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          },
+          {
+            "seconds": 1.0786,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 20
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 60
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 3438
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 48
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 1920
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 11398814
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 3438
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 402
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 103808832
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 60
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 120
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "SortMergeJoin",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 15
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 174063392
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1200000
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 8378180
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 28800000
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 40603523
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 8378180
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "Sort",
+                "key": "sortTime",
+                "value": 0
+              },
+              {
+                "node": "Sort",
+                "key": "peakMemory",
+                "value": 101449536
+              },
+              {
+                "node": "Sort",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1009
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 10622
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 24
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 24216
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2783910
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 10622
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          }
+        ],
+        "physical_plan": "HashAggregate(keys=[segment#6L], functions=[count(1), sum(cost#143L)], output=[segment#6L, shipments#145L, amount#146L])\n+- Exchange hashpartitioning(segment#6L, 12), ENSURE_REQUIREMENTS, [plan_id=513]\n   +- HashAggregate(keys=[segment#6L], functions=[partial_count(1), partial_sum(cost#143L)], output=[segment#6L, count#156L, sum#157L])\n      +- Project [cost#143L, segment#6L]\n         +- SortMergeJoin [cast(customer#141 as bigint)], [customer#5L], Inner\n            :- Sort [cast(customer#141 as bigint) ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(cast(customer#141 as bigint), 12), ENSURE_REQUIREMENTS, [plan_id=505]\n            :     +- Filter isnotnull(customer#141)\n            :        +- FileScan parquet [customer#141,cost#143L] Batched: false, DataFilters: [isnotnull(customer#141)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmp3h_540yh/flat], PartitionFilters: [], PushedFilters: [IsNotNull(customer)], ReadSchema: struct<customer:int,cost:bigint>\n            +- Sort [customer#5L ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(customer#5L, 12), ENSURE_REQUIREMENTS, [plan_id=506]\n                  +- Project [id#4L AS customer#5L, (id#4L % 5) AS segment#6L]\n                     +- Range (0, 1009, step=1, splits=2)\n",
+        "median_seconds": 1.2631
+      },
+      "optimized": {
+        "runs": [
+          {
+            "seconds": 0.8505,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 81
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 576
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 8
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 320
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 3549204
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 576
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 713
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 10
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "BroadcastHashJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "broadcastTime",
+                "value": 3
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "buildTime",
+                "value": 9
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "collectTime",
+                "value": 50
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "numOutputRows",
+                "value": 1009
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "dataSize",
+                "value": 1056648
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          },
+          {
+            "seconds": 0.6552,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 41
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 576
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 8
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 320
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2496486
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 576
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 592
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 10
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "BroadcastHashJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "broadcastTime",
+                "value": 3
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "buildTime",
+                "value": 3
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "collectTime",
+                "value": 33
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "numOutputRows",
+                "value": 1009
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "dataSize",
+                "value": 1056648
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          },
+          {
+            "seconds": 0.7639,
+            "sha256": "7541598ae6573916dab8d327576277e41c1c9a8df6d12829556dababbe4cd1a5",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 57
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 34602944
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 5
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 40
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 576
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 8
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 320
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2673160
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 576
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 780
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 10
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "BroadcastHashJoin",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "broadcastTime",
+                "value": 5
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "buildTime",
+                "value": 4
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "collectTime",
+                "value": 28
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "numOutputRows",
+                "value": 1009
+              },
+              {
+                "node": "BroadcastExchange",
+                "key": "dataSize",
+                "value": 1056648
+              },
+              {
+                "node": "Range",
+                "key": "numOutputRows",
+                "value": 1009
+              }
+            ]
+          }
+        ],
+        "physical_plan": "HashAggregate(keys=[segment#6L], functions=[count(1), sum(cost#124L)], output=[segment#6L, shipments#126L, amount#127L])\n+- Exchange hashpartitioning(segment#6L, 12), ENSURE_REQUIREMENTS, [plan_id=453]\n   +- HashAggregate(keys=[segment#6L], functions=[partial_count(1), partial_sum(cost#124L)], output=[segment#6L, count#137L, sum#138L])\n      +- Project [cost#124L, segment#6L]\n         +- BroadcastHashJoin [cast(customer#122 as bigint)], [customer#5L], Inner, BuildRight, false\n            :- Filter isnotnull(customer#122)\n            :  +- FileScan parquet [customer#122,cost#124L] Batched: false, DataFilters: [isnotnull(customer#122)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmp3h_540yh/flat], PartitionFilters: [], PushedFilters: [IsNotNull(customer)], ReadSchema: struct<customer:int,cost:bigint>\n            +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=448]\n               +- Project [id#4L AS customer#5L, (id#4L % 5) AS segment#6L]\n                  +- Range (0, 1009, step=1, splits=2)\n",
+        "median_seconds": 0.7639
+      }
+    },
+    "date_scan": {
+      "baseline": {
+        "runs": [
+          {
+            "seconds": 0.3489,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 12
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 136
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 64
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 1140756
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 136
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 258
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 2
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              }
+            ]
+          },
+          {
+            "seconds": 0.3499,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 10
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 136
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 64
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2021198
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 136
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 270
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 2
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              }
+            ]
+          },
+          {
+            "seconds": 0.3396,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 19
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 136
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 2
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 64
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 2377735
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 136
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 249
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 17301472
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 2
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 20
+              },
+              {
+                "node": "Filter",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 1200000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 8
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 7688629
+              }
+            ]
+          }
+        ],
+        "physical_plan": "HashAggregate(keys=[day#287], functions=[count(1), sum(cost#288L)], output=[day#287, shipments#290L, amount#291L])\n+- Exchange hashpartitioning(day#287, 12), ENSURE_REQUIREMENTS, [plan_id=696]\n   +- HashAggregate(keys=[day#287], functions=[partial_count(1), partial_sum(cost#288L)], output=[day#287, count#300L, sum#301L])\n      +- Filter (isnotnull(day#287) AND (day#287 = 3))\n         +- FileScan parquet [day#287,cost#288L] Batched: false, DataFilters: [isnotnull(day#287), (day#287 = 3)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmp3h_540yh/flat], PartitionFilters: [], PushedFilters: [IsNotNull(day), EqualTo(day,3)], ReadSchema: struct<day:int,cost:bigint>\n",
+        "median_seconds": 0.3489
+      },
+      "optimized": {
+        "runs": [
+          {
+            "seconds": 0.2357,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 11
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 69
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 32
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 809255
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 69
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 33
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "pruningTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 358579
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numPartitions",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "seconds": 0.2653,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 12
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 69
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 32
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 884041
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 69
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 40
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "pruningTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 358579
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numPartitions",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "seconds": 0.2113,
+            "sha256": "cc0adc9a7634593959d498311a09cc9c89dbf11bbc1ae6534a386a05fa839e4d",
+            "metrics": [
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 9
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleRecordsWritten",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "recordsRead",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "localBytesRead",
+                "value": 69
+              },
+              {
+                "node": "Exchange",
+                "key": "mergedFetchFallbackCount",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localBlocksFetched",
+                "value": 1
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "dataSize",
+                "value": 32
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedChunksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleWriteTime",
+                "value": 758054
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteMergedBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "localMergedBlocksFetched",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "corruptMergedBlockChunks",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "fetchWaitTime",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesRead",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "numPartitions",
+                "value": 12
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteReqsDuration",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "remoteBytesReadToDisk",
+                "value": 0
+              },
+              {
+                "node": "Exchange",
+                "key": "shuffleBytesWritten",
+                "value": 69
+              },
+              {
+                "node": "HashAggregate",
+                "key": "spillSize",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "aggTime",
+                "value": 29
+              },
+              {
+                "node": "HashAggregate",
+                "key": "peakMemory",
+                "value": 8650736
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numOutputRows",
+                "value": 1
+              },
+              {
+                "node": "HashAggregate",
+                "key": "numTasksFallBacked",
+                "value": 0
+              },
+              {
+                "node": "HashAggregate",
+                "key": "avgHashProbe",
+                "value": 10
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numFiles",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "pruningTime",
+                "value": 0
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "metadataTime",
+                "value": 1
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "filesSize",
+                "value": 358579
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numOutputRows",
+                "value": 75000
+              },
+              {
+                "node": "Scan parquet ",
+                "key": "numPartitions",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "physical_plan": "HashAggregate(keys=[day#270], functions=[count(1), sum(cost#269L)], output=[day#270, shipments#272L, amount#273L])\n+- Exchange hashpartitioning(day#270, 12), ENSURE_REQUIREMENTS, [plan_id=673]\n   +- HashAggregate(keys=[day#270], functions=[partial_count(1), partial_sum(cost#269L)], output=[day#270, count#282L, sum#283L])\n      +- FileScan parquet [cost#269L,day#270] Batched: false, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/tmp3h_540yh/date], PartitionFilters: [isnotnull(day#270), (day#270 = 3)], PushedFilters: [], ReadSchema: struct<cost:bigint>\n",
+        "median_seconds": 0.2357
+      }
+    }
+  }
+}

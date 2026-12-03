@@ -1,0 +1,28 @@
+{
+  "engine": "4.0.1",
+  "master": "local[2,2]",
+  "input": "file stream",
+  "seed": 42,
+  "scale": 8,
+  "authoritative_entities": 169,
+  "worker_partition_attempts": [
+    0,
+    1
+  ],
+  "all_source_payloads_equal": true,
+  "shipments": 8,
+  "on_time": 3,
+  "expected_outstanding_cents": 187932,
+  "history_rows": 185,
+  "failed_publication_visible": false,
+  "published_releases": 2,
+  "late_rows_dropped_from_live": 2,
+  "state_rows_per_batch": [
+    1
+  ],
+  "microbatch_ms": [
+    1703
+  ],
+  "restart_to_caught_up_seconds": 42.044,
+  "experiment_seconds": 189.022
+}
