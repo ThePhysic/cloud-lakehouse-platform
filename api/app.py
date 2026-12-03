@@ -219,7 +219,9 @@ def create_app(state: Path, credentials: dict[str, str], freshness_hours: int = 
             "business_as_of": manifest["as_of"],
             "release_id": manifest["release_id"],
             "latest_attempt": latest.get("status"),
-            "failure_classification": latest.get("classification"),
+            "failure_classification": latest.get("classification")
+            if latest.get("status") == "failed"
+            else None,
         }
 
     return app
