@@ -5,8 +5,8 @@
   "authoritative_live_entities": 1633,
   "all_source_payloads_equal": true,
   "bronze_observations": 1765,
-  "export_release": "b29d234b12a74e099b73fc4ab8c1ebad",
-  "business_cutoff": "2025-03-31T23:59:59Z",
+  "export_release": "4bb7b9077eed4130bdf4c30f76224da4",
+  "business_cutoff": "2025-03-31T23:59:59.999999Z",
   "silver_history_version": 1,
   "quarantined": 0,
   "kafka_batches": [
@@ -25,10 +25,12 @@
   ],
   "landing_to_live_p95_ms": 64144,
   "sample_invoice": {
-    "entity_id": "I0",
-    "event_id": "b71cf56e-61ee-5172-b040-69ac1c3c0669",
-    "entity_version": 1,
     "origin": "p7.events:0:489",
+    "event_id": "b71cf56e-61ee-5172-b040-69ac1c3c0669",
+    "entity_id": "I0",
+    "entity_version": 1,
+    "currency": "USD",
+    "outstanding_cents": 0,
     "source_provenance": {
       "topic": "p7db.logistics.invoice",
       "partition": 2,
@@ -36,8 +38,6 @@
       "lsn": 28194576,
       "tx_id": 757,
       "operation": "c"
-    },
-    "currency": "USD",
-    "outstanding_cents": 0
+    }
   }
 }

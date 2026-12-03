@@ -21,8 +21,8 @@
     1
   ],
   "microbatch_ms": [
-    1703
+    1826
   ],
-  "restart_to_caught_up_seconds": 42.044,
-  "experiment_seconds": 189.022
+  "restart_to_caught_up_seconds": 19.234,
+  "experiment_seconds": 121.17
 }
