@@ -1,0 +1,13 @@
+{
+  "source": "live PostgreSQL snapshot and retained Kafka records",
+  "faults": [
+    "payment.upsert",
+    "shipment.upsert",
+    "visit.delete"
+  ],
+  "duplicate_payment_deliveries_injected": 1,
+  "repaired_revisions": 3,
+  "current_records_after_repair": 1633,
+  "source_state_equal": true,
+  "scope": "current-state repair at a common cutoff; historical reconstruction uses retained CDC"
+}

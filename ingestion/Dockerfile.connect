@@ -1,0 +1,9 @@
+FROM confluentinc/cp-kafka-connect:7.7.7
+USER root
+ARG DEBEZIUM_VERSION=2.7.3.Final
+RUN curl -fsSL "https://repo.maven.apache.org/maven2/io/debezium/debezium-connector-postgres/${DEBEZIUM_VERSION}/debezium-connector-postgres-${DEBEZIUM_VERSION}-plugin.tar.gz" -o /tmp/connector.tar.gz \
+    && echo "beef1fa324986122332a2158a48e8baf8105141b  /tmp/connector.tar.gz" | sha1sum -c - \
+    && mkdir -p /usr/share/confluent-hub-components \
+    && tar -xzf /tmp/connector.tar.gz -C /usr/share/confluent-hub-components \
+    && rm /tmp/connector.tar.gz
+USER appuser

@@ -1,0 +1,30 @@
+{
+  "mode": "snapshot_and_stream",
+  "snapshot_events": 581,
+  "unique_business_events": 1765,
+  "changes_applied": 1184,
+  "current_records": 1633,
+  "operations": {
+    "r": 581,
+    "u": 130,
+    "c": 1053,
+    "d": 1
+  },
+  "postgres_snapshot_equal": true,
+  "authoritative_fixture_equal": true,
+  "resumed_input_records": 0,
+  "registry_compatibility": {
+    "optional_addition": true,
+    "required_addition": false,
+    "money_type_change": false
+  },
+  "snapshot_seconds": 14.86,
+  "changes_seconds": 58.359,
+  "synthetic": true,
+  "kafka_partitions": 3,
+  "versions": {
+    "PostgreSQL": "16.10",
+    "Confluent Platform": "7.7.7",
+    "Debezium": "2.7.3.Final"
+  }
+}
