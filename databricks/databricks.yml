@@ -1,0 +1,75 @@
+bundle:
+  name: p7-logistics
+variables:
+  cluster_id:
+    description: Authorized existing dedicated-access UC cluster with DBR 17.3 LTS and network access to Kafka
+  kafka_bootstrap:
+    description: Reachable bootstrap address for the p7.events topic
+  lake_root:
+    description: Governed S3 external location root dedicated to P7, without a trailing slash
+  catalog:
+    description: Writable Unity Catalog catalog
+  schema:
+    description: Governed product schema
+  cutoff:
+    description: UTC business and knowledge cutoff for this run
+  controls_path:
+    description: Driver-readable /Volumes path to a trusted independent source ledger for this cutoff
+artifacts:
+  app:
+    type: whl
+    path: .
+    build: python build.py
+    files:
+      - source: dist/*.whl
+resources:
+  jobs:
+    catchup:
+      name: p7-logistics-catchup
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      parameters:
+        - name: cutoff
+          default: ${var.cutoff}
+        - name: controls_path
+          default: ${var.controls_path}
+      tasks:
+        - task_key: incremental_catchup
+          existing_cluster_id: ${var.cluster_id}
+          python_wheel_task:
+            package_name: p7_logistics
+            entry_point: catchup
+            parameters:
+              - --kafka
+              - ${var.kafka_bootstrap}
+              - --output
+              - ${var.lake_root}
+              - --cutoff
+              - "{{job.parameters.cutoff}}"
+              - --oracle
+              - "{{job.parameters.controls_path}}"
+              - --kafka-options-env
+              - P7_KAFKA_OPTIONS_JSON
+          libraries:
+            - whl: ./dist/*.whl
+        - task_key: refresh_governed_products
+          depends_on:
+            - task_key: incremental_catchup
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.logistics.id}
+  pipelines:
+    logistics:
+      name: p7-governed-products
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: false
+      configuration:
+        p7.lake_root: ${var.lake_root}
+      libraries:
+        - file:
+            path: ./governed_products.py
+targets:
+  demo:
+    default: true
+    mode: development
