@@ -1,4 +1,4 @@
-name: Verify P7
+name: Verify the cloud lakehouse platform
 on:
   push:
     branches: [main]
@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   data-products:
+    name: Portable data products and coverage
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -23,18 +24,28 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -r requirements.txt -r warehouse/requirements.txt -r ingestion/requirements.txt ruff
+          cache-dependency-path: requirements-ci.lock
+      - run: python -m pip install -r requirements-ci.lock coverage==7.13.4 ruff==0.17.6
       - run: ruff check --select E9,F63,F7,F82 .
-      - run: ruff format --check api ml cloud orchestration scripts/demo.py tests/cloud tests/ml tests/orchestration tests/serving benchmarks/layout.py
-      - run: python -m pytest -q tests/cloud tests/ml tests/orchestration tests/serving tests/sources tests/warehouse
+      - run: ruff check --select E4,E7,E9,F,B scripts/build_evidence.py scripts/check_explorer.py scripts/plot_evidence.py
+      - run: ruff format --check api ml cloud orchestration scripts tests/cloud tests/ml tests/orchestration tests/serving benchmarks/layout.py
+      - run: |
+          coverage run --branch --source=api,cloud,contracts,ingestion,ml,orchestration,sources,warehouse -m pytest -q tests/cloud tests/ml tests/orchestration tests/serving tests/sources tests/warehouse
+          coverage report --skip-covered >> "$GITHUB_STEP_SUMMARY"
+          coverage xml
       - run: python scripts/demo.py --work .p7
+      - run: python scripts/build_evidence.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: portable-demo-${{ github.sha }}
-          path: .p7/demo.json
+          name: portable-demo-and-recorded-evidence-${{ github.sha }}
+          path: |
+            .p7/demo.json
+            coverage.xml
+            dist/explorer/evidence.json
           include-hidden-files: true
 
   lakehouse:
+    name: Spark, Delta Lake and deployment bundle
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -49,7 +60,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r lakehouse/requirements.txt
+          cache-dependency-path: lakehouse/requirements-ci.lock
+      - run: pip install -r lakehouse/requirements-ci.lock
       - run: python -m pytest -q tests/lakehouse tests/cloud/test_spark_export.py
       - run: python databricks/build.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,6 +70,7 @@ jobs:
           path: databricks/dist/*.whl
 
   cdc:
+    name: PostgreSQL CDC and replay
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -66,7 +79,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r ingestion/requirements.txt pytest
+          cache-dependency-path: requirements-ci.lock
+      - run: pip install -r ingestion/requirements.txt -c requirements-ci.lock pytest
       - name: Verify snapshot, change capture, replay and source rollback
         run: |
           export P7_POSTGRES_PASSWORD="$(openssl rand -hex 32)"
@@ -76,8 +90,14 @@ jobs:
           python -m sources.generate --output .p7/source --seed 318 --scale 32
           python -m ingestion.verify_cdc .p7/source --report .p7/cdc.json
           P7_TEST_POSTGRES=1 python -m pytest -q tests/sources
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgresql-cdc-verification-${{ github.sha }}
+          path: .p7/cdc.json
+          include-hidden-files: true
 
   infrastructure:
+    name: Terraform plans and Airflow packaging
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

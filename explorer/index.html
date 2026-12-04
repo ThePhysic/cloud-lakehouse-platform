@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect a reconciled freight close from PostgreSQL through Kafka, Spark, dbt, and Power BI.">
+  <meta property="og:title" content="Cloud Lakehouse Platform | Evidence Explorer">
+  <meta property="og:description" content="Follow an invoice from a database transaction to a reconciled financial report.">
+  <meta property="og:image" content="https://thephysic.github.io/cloud-lakehouse-platform/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Evidence Explorer · Cloud Lakehouse Platform</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%2316262e'/%3E%3Cpath d='M10 16h28M10 24h28M10 32h28' stroke='%2388e1cb' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./explorer.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to evidence</a>
+  <header><div class="shell header-row"><a class="wordmark" href="./">Cloud Lakehouse</a><a href="https://github.com/ThePhysic/cloud-lakehouse-platform">Repository</a></div></header>
+  <main id="main" class="shell">
+    <div class="hero">
+      <p class="eyebrow">RECORDED EXECUTION / SYNTHETIC BUSINESS DATA</p>
+      <h1>One cent stopped<br class="wide"> the freight close.</h1>
+      <p>Follow a PostgreSQL transaction through Kafka, Delta Lake, and dbt. Inspect the failed candidate, verified balances, and the reports built from approved releases.</p>
+      <div id="summary" class="cards"></div>
+    </div>
+    <nav aria-label="Evidence sections">
+      <a href="#close">Publication</a><a href="#lineage">Lineage</a><a href="#operations">Operations</a><a href="#products">Data products</a><a href="#performance">Performance</a>
+    </nav>
+    <p id="status" role="status">Loading recorded results…</p>
+    <noscript><p>The <a href="https://github.com/ThePhysic/cloud-lakehouse-platform/tree/main/reports">original reports</a> are available without JavaScript.</p></noscript>
+    <section id="close" aria-labelledby="close-title">
+      <p class="eyebrow">FINANCIAL CONTROL</p><h2 id="close-title">A publication decision in cents</h2>
+      <p>Independent source controls supply expected balances. The publication pointer advances only after dbt and reconciliation pass.</p>
+      <div class="panel">
+        <label for="decision">Examine a recorded result</label>
+        <select id="decision"><option value="failed">Rejected March candidate</option><option value="restored">Corrected March release</option><option value="parity">Warehouse and Spark parity</option></select>
+        <div id="decision-output" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="lineage" aria-labelledby="lineage-title">
+      <p class="eyebrow">SOURCE TO REPORT</p><h2 id="lineage-title">Trace invoice I0</h2>
+      <p>I0 is a settled example. I95 is the separate invoice involved in the failed candidate.</p>
+      <div class="panel">
+        <label for="stage">Inspect a lineage stage</label>
+        <select id="stage"><option value="source">PostgreSQL WAL / Debezium</option><option value="kafka">Canonical Kafka event</option><option value="delta">Delta history and publication</option><option value="api">Warehouse and governed API</option></select>
+        <div id="lineage-output" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="operations" aria-labelledby="operations-title">
+      <p class="eyebrow">STATE AND RECOVERY</p><h2 id="operations-title">Reconstruct and resume</h2>
+      <div id="operations-output" class="cards"></div>
+      <p><a href="./shipment-operations.html">Open the captured carrier operations dashboard</a></p>
+    </section>
+    <section id="products" aria-labelledby="products-title">
+      <p class="eyebrow">ANALYTICAL CONSUMPTION</p><h2 id="products-title">Freight, finance, memberships, and locations</h2>
+      <div id="products-output" class="cards"></div>
+      <details><summary>Membership M0 historical correction</summary><div id="correction"></div></details>
+      <details><summary>Governed API results and ML evaluation</summary><div id="governance"></div></details>
+      <div class="report-grid">
+        <figure><a href="./assets/warehouse-powerbi-finance.png"><img src="./assets/warehouse-powerbi-finance.png" alt="Power BI Desktop report showing delivery performance and receivables aging" loading="lazy"></a><figcaption>Freight and finance · Power BI Desktop capture</figcaption></figure>
+        <figure><a href="./assets/warehouse-powerbi-memberships.png"><img src="./assets/warehouse-powerbi-memberships.png" alt="Power BI Desktop report showing recurring revenue, retention, and utilization" loading="lazy"></a><figcaption>Membership and locations · Power BI Desktop capture</figcaption></figure>
+      </div>
+    </section>
+    <section id="performance" aria-labelledby="performance-title">
+      <p class="eyebrow">MEASURED LOCAL WORKLOADS</p><h2 id="performance-title">Query plans and physical layout</h2>
+      <div class="panel">
+        <label for="benchmark">Compare recorded variants</label>
+        <select id="benchmark"><option value="customer_join">Spark · customer enrichment join</option><option value="date_scan">Spark · partition pruning</option><option value="formats">Spark · Gzip CSV and Snappy Parquet</option><option value="layout">DuckDB · storage layout</option><option value="compaction">Delta · compaction</option></select>
+        <div id="benchmark-output" aria-live="polite"></div>
+      </div>
+      <p><a href="https://github.com/ThePhysic/cloud-lakehouse-platform/blob/main/reports/lakehouse.md">Read benchmark methodology and reproduction notes</a></p>
+    </section>
+  </main>
+  <footer class="shell footer"><p>This site displays recorded local execution with synthetic business data. Managed AWS and Databricks execution remains unvalidated.</p><a href="./evidence.json">Download explorer data</a></footer>
+</body>
+</html>
